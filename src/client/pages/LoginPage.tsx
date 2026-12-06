@@ -8,59 +8,62 @@ export interface UserSession {
   role: string;
 }
 
+function extractUserSession(data: unknown): UserSession | null {
+  if (!data || typeof data !== "object" || !("user" in data)) return null;
+  const user = (data as { user?: Partial<UserSession> }).user;
+  if (!user || typeof user.email !== "string" || typeof user.role !== "string") {
+    return null;
+  }
+  return {
+    name: typeof user.name === "string" ? user.name : user.email,
+    email: user.email,
+    role: user.role,
+  };
+}
+
 export function LoginPage({ onLoginSuccess }: { onLoginSuccess: (user?: UserSession) => void }) {
   const [email, setEmail] = useState("admin@koolsync.com");
   const [password, setPassword] = useState("demo12345");
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
-  const handleSubmit = async (e: React.FormEvent) => {
-    e.preventDefault();
+  const performSignIn = async (targetEmail: string, targetPassword: string) => {
     setLoading(true);
     setError(null);
 
     try {
       const res = await signIn.email({
-        email,
-        password,
+        email: targetEmail,
+        password: targetPassword,
       });
 
       if (res.error) {
-        // Fallback for demo session if Better-Auth local D1 isn't seeded
-        onLoginSuccess({
-          name: email.includes("teknisi") ? "Fajar Pratama (Teknisi)" : "Admin Operasional",
-          email,
-          role: email.includes("teknisi") ? "technician" : "admin",
-        });
-      } else {
-        onLoginSuccess();
+        setError(res.error.message || "Login gagal. Periksa email dan kata sandi Anda.");
+        return;
       }
+
+      const loggedUser = extractUserSession(res.data);
+      if (!loggedUser) {
+        setError("Sesi pengguna tidak valid atau role belum terverifikasi.");
+        return;
+      }
+
+      onLoginSuccess(loggedUser);
     } catch {
-      // Demo bypass fallback
-      onLoginSuccess({
-        name: email.includes("teknisi") ? "Fajar Pratama (Teknisi)" : "Admin Operasional",
-        email,
-        role: email.includes("teknisi") ? "technician" : "admin",
-      });
+      setError("Gagal terhubung ke server otentikasi. Pastikan server aktif.");
     } finally {
       setLoading(false);
     }
   };
 
-  const handleQuickLogin = (role: "admin" | "technician") => {
-    if (role === "admin") {
-      onLoginSuccess({
-        name: "Admin Operasional",
-        email: "admin@koolsync.com",
-        role: "admin",
-      });
-    } else {
-      onLoginSuccess({
-        name: "Fajar Pratama",
-        email: "fajar.tech@koolsync.com",
-        role: "technician",
-      });
-    }
+  const handleSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    await performSignIn(email, password);
+  };
+
+  const handleQuickLogin = async (role: "admin" | "technician") => {
+    const targetEmail = role === "admin" ? "admin@koolsync.com" : "fajar.tech@koolsync.com";
+    await performSignIn(targetEmail, "demo12345");
   };
 
   return (

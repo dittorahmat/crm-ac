@@ -5,6 +5,11 @@ import * as schema from "./db/schema";
 
 export function createAuth(db: DrizzleD1Database<typeof schema>) {
   return betterAuth({
+    trustedOrigins: [
+      "http://127.0.0.1:5173",
+      "http://localhost:5173",
+      "http://127.0.0.1:8787",
+    ],
     database: drizzleAdapter(db, {
       provider: "sqlite",
       schema: {

@@ -71,7 +71,7 @@ app.use("*", async (c, next) => {
 });
 
 // Better-Auth handler mount
-app.on(["POST", "GET"], "/api/auth/**", async (c) => {
+app.on(["POST", "GET"], "/api/auth/*", async (c) => {
   const auth = c.get("auth");
   if (!auth) return c.json({ error: "Auth not initialized" }, 500);
   return auth.handler(c.req.raw);

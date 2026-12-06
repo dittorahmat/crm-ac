@@ -4,6 +4,12 @@ INSERT OR REPLACE INTO users (id, name, email, email_verified, role, phone, crea
 ('usr_tech_1', 'Fajar Pratama', 'fajar.tech@koolsync.com', 1, 'technician', '081377889900', 1732363200, 1732363200),
 ('usr_tech_2', 'Agus Santoso', 'agus.tech@koolsync.com', 1, 'technician', '081299001122', 1732363200, 1732363200);
 
+-- Seed Credential Accounts (password: demo12345)
+INSERT OR REPLACE INTO accounts (id, account_id, provider_id, user_id, password, created_at, updated_at) VALUES
+('acc_admin_1', 'usr_admin_1', 'credential', 'usr_admin_1', '0eb9bbc4e415fdcadee6fb28512c1719:e946c16c8e0ec1317ee57eee0b91cd598e4f112eec496f99eef2b0f67eee2a382c04bc14a4800cc8c1c1bb3993ac7d121229745ad89f27451cd0cd222b09e7bc', 1732363200, 1732363200),
+('acc_tech_1', 'usr_tech_1', 'credential', 'usr_tech_1', '0eb9bbc4e415fdcadee6fb28512c1719:e946c16c8e0ec1317ee57eee0b91cd598e4f112eec496f99eef2b0f67eee2a382c04bc14a4800cc8c1c1bb3993ac7d121229745ad89f27451cd0cd222b09e7bc', 1732363200, 1732363200),
+('acc_tech_2', 'usr_tech_2', 'credential', 'usr_tech_2', '0eb9bbc4e415fdcadee6fb28512c1719:e946c16c8e0ec1317ee57eee0b91cd598e4f112eec496f99eef2b0f67eee2a382c04bc14a4800cc8c1c1bb3993ac7d121229745ad89f27451cd0cd222b09e7bc', 1732363200, 1732363200);
+
 -- Seed Customers (B2B Corporate Clients)
 INSERT OR REPLACE INTO customers (id, name, pic_name, pic_phone, pic_email, default_service_interval_months, notes, created_at, updated_at) VALUES
 ('cust_1', 'PT. Mega Solusi Finansial', 'Bpk. Rahmat Hidayat', '081288992211', 'procurement@megasolusi.co.id', 3, 'Gedung Wisma Sudirman - Perawatan rutin server room & lantai kerja', 1732363200, 1732363200),
