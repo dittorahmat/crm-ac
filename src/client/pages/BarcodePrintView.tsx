@@ -222,9 +222,9 @@ export function BarcodePrintView() {
         </div>
 
         {/* The Physical Sheet Canvas */}
-        <div className="pt-6 flex justify-center">
+        <div className="pt-6 flex justify-start sm:justify-center overflow-x-auto pb-2">
           <div
-            className={`bg-[#fafaf9] text-black p-6 shadow-md rounded-sm grid ${gridColsClass} gap-2.5 w-full max-w-[850px] min-h-[600px] border border-slate-300`}
+            className={`bg-[#fafaf9] text-black p-6 shadow-md rounded-sm grid ${gridColsClass} gap-2.5 w-full min-w-[680px] max-w-[850px] min-h-[600px] border border-slate-300`}
           >
             {gridItems.map((item, idx) => {
               if (!item) {

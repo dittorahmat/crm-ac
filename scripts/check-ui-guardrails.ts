@@ -13,6 +13,7 @@ const BANNED_COLOR_PATTERNS = [
   { pattern: /#06b6d4/i, desc: "Legacy AI-slop neon cyan (#06b6d4)" },
   { pattern: /\bshadow-glow-cold\b/, desc: "Legacy cyberpunk glow (shadow-glow-cold)" },
   { pattern: /\bshadow-(teal|cyan)-\d+\b/, desc: "Legacy neon cyan/teal glow shadow (use neutral 'shadow-sm' or 'shadow-blue-500/10')" },
+  { pattern: /\b(bg|border|text)-teal-\d+\b/, desc: "Legacy teal-* accent class (use enterprise 'blue-*' or 'slate-*')" },
   { pattern: /\bshadow-xs\b/, desc: "Non-existent Tailwind v4 class 'shadow-xs' (use 'shadow-sm' or 'shadow')" },
   { pattern: /\bbackdrop-blur-xs\b/, desc: "Non-existent Tailwind v4 class 'backdrop-blur-xs' (use 'backdrop-blur-sm')" },
 ];
