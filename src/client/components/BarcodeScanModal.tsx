@@ -213,29 +213,26 @@ export function BarcodeScanModal({ isOpen, onClose, onSelectTag, userRole = "adm
 
         {/* Mode Toggle Bar */}
         <div className="px-4 sm:px-5 pt-3 pb-2">
-          <div className="grid grid-cols-2 p-1 bg-slate-100 rounded-xl text-xs font-semibold gap-1">
-            <button
-              onClick={() => setActiveMode("camera")}
-              className={`min-h-[44px] py-2 px-2 rounded-lg flex items-center justify-center gap-1.5 transition-all ${
-                activeMode === "camera"
-                  ? "bg-white text-blue-600 shadow-sm font-bold"
-                  : "text-slate-600 hover:text-slate-900"
-              }`}
-            >
-              <Camera className="w-4 h-4 shrink-0" />
-              <span className="truncate">Kamera Langsung</span>
-            </button>
-            <button
-              onClick={() => setActiveMode("picker")}
-              className={`min-h-[44px] py-2 px-2 rounded-lg flex items-center justify-center gap-1.5 transition-all ${
-                activeMode === "picker"
-                  ? "bg-white text-blue-600 shadow-sm font-bold"
-                  : "text-slate-600 hover:text-slate-900"
-              }`}
-            >
-              <Layers className="w-4 h-4 shrink-0" />
-              <span className="truncate">Database D1 ({units.length})</span>
-            </button>
+          <div className="grid grid-cols-2 p-1 bg-slate-100 rounded-xl text-[11px] sm:text-xs font-semibold gap-1">
+            {(
+              [
+                { mode: "camera", icon: Camera, label: "Kamera Langsung" },
+                { mode: "picker", icon: Layers, label: `Database D1 (${units.length})` },
+              ] as const
+            ).map(({ mode, icon: Icon, label }) => (
+              <button
+                key={mode}
+                onClick={() => setActiveMode(mode)}
+                className={`min-h-[48px] py-2 px-1.5 sm:px-2 rounded-lg flex items-center justify-center gap-1 sm:gap-1.5 transition-all ${
+                  activeMode === mode
+                    ? "bg-white text-blue-600 shadow-sm font-bold"
+                    : "text-slate-600 hover:text-slate-900"
+                }`}
+              >
+                <Icon className="w-4 h-4 shrink-0" />
+                <span className="whitespace-nowrap shrink-0">{label}</span>
+              </button>
+            ))}
           </div>
         </div>
 

@@ -98,7 +98,7 @@ export function WhatsAppReminderView() {
       {/* Gateway Architecture Status Card */}
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
         <div className="p-5 rounded-2xl bg-white border border-slate-200 flex items-start gap-3">
-          <div className="h-10 w-10 rounded-xl bg-teal-500/10 border border-teal-500/20 flex items-center justify-center text-blue-600 shrink-0">
+          <div className="h-10 w-10 rounded-xl bg-blue-50 border border-blue-200 flex items-center justify-center text-blue-600 shrink-0">
             <ShieldCheck className="w-5 h-5" />
           </div>
           <div>
@@ -119,9 +119,9 @@ export function WhatsAppReminderView() {
             <AlertTriangle className="w-5 h-5" />
           </div>
           <div>
-            <div className="flex items-center gap-2">
+            <div className="flex flex-wrap items-center gap-2">
               <span className="text-xs font-bold text-slate-900">Gateway Cadangan: Fonnte / Waha API</span>
-              <span className="text-[10px] px-2 py-0.2 rounded-full bg-teal-500/10 text-blue-600 border border-teal-500/20">
+              <span className="text-[10px] px-2 py-0.5 rounded-full bg-blue-50 text-blue-700 border border-blue-200 whitespace-nowrap shrink-0">
                 Siaga Otomatis
               </span>
             </div>
@@ -134,11 +134,11 @@ export function WhatsAppReminderView() {
 
             {/* Reminders List */}
       <section className="bg-white border border-slate-200 rounded-2xl p-5 space-y-4 shadow-sm">
-        <div className="flex items-center justify-between">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
           <h3 className="text-xs font-bold uppercase tracking-wider text-slate-500">
             Daftar Jadwal Perawatan Mendekati Jatuh Tempo (H-7 s/d H-1)
           </h3>
-          <span className="text-[11px] text-blue-600 font-medium">3 Unit Memerlukan Perhatian</span>
+          <span className="text-[11px] text-blue-600 font-medium whitespace-nowrap shrink-0">3 Unit Memerlukan Perhatian</span>
         </div>
 
         <div className="space-y-3">

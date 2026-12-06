@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from "react";
-import { Building2, MapPin, Layers, Cpu, Plus, CheckCircle2, ChevronRight, Hash, Eye, QrCode } from "lucide-react";
+import { Building2, MapPin, Layers, Cpu, Plus, CheckCircle2, ChevronRight, Hash, Eye, QrCode, X } from "lucide-react";
 
 interface Customer {
   id: string;
@@ -312,12 +312,25 @@ export function CustomerAssetsView({ onInspectUnit }: { onInspectUnit?: (tag: st
       {/* Add Unit Modal */}
       {showAddUnitModal && (
         <div 
-          className="fixed inset-0 bg-slate-900/40 backdrop-blur-sm z-50 flex items-center justify-center p-4"
+          className="fixed inset-0 !mt-0 bg-slate-900/40 backdrop-blur-sm z-50 flex items-center justify-center p-4"
           role="dialog"
           aria-modal="true"
+          onClick={(e) => {
+            if (e.target === e.currentTarget) setShowAddUnitModal(false);
+          }}
         >
           <div className="w-full max-w-md bg-white border border-slate-200 rounded-2xl p-6 shadow-xl">
-            <h3 className="text-base font-bold text-slate-900 mb-1">Registrasi Unit AC Baru</h3>
+            <div className="flex items-start justify-between gap-2 mb-1">
+              <h3 className="text-base font-bold text-slate-900">Registrasi Unit AC Baru</h3>
+              <button
+                type="button"
+                onClick={() => setShowAddUnitModal(false)}
+                aria-label="Tutup modal"
+                className="min-w-[44px] min-h-[44px] -mt-2 -mr-2 flex items-center justify-center rounded-xl text-slate-400 hover:text-slate-700 hover:bg-slate-100 transition-colors"
+              >
+                <X className="w-5 h-5" />
+              </button>
+            </div>
             <p className="text-xs text-slate-500 mb-4">
               Customer: <span className="text-blue-600 font-semibold">{selectedCustomer?.name}</span>
             </p>

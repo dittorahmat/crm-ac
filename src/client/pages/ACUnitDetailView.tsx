@@ -416,7 +416,7 @@ export function ACUnitDetailView({ assetTag, onBack }: ACUnitDetailProps) {
                   </div>
                   <div className="p-3 rounded-xl bg-white border border-slate-200">
                     <span className="text-[10px] text-slate-500 block uppercase">Validasi PIC</span>
-                    <span className="font-bold text-emerald-700 truncate block">
+                    <span className="font-bold text-emerald-700 break-words block">
                       {history.picSignedBy}
                     </span>
                   </div>
@@ -430,8 +430,15 @@ export function ACUnitDetailView({ assetTag, onBack }: ACUnitDetailProps) {
                     </span>
                     <div className="grid grid-cols-2 sm:flex gap-3">
                       {history.evidencePhotos.map((photo: string, i: number) => (
-                        <div key={i} className="h-24 w-full sm:w-36 rounded-xl overflow-hidden border border-slate-200 relative group shadow-sm">
-                          <img src={photo} alt="Bukti" className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300" />
+                        <div key={i} className="h-24 w-full sm:w-36 rounded-xl overflow-hidden border border-slate-200 bg-slate-100 relative group shadow-sm">
+                          <img
+                            src={photo}
+                            alt="Bukti"
+                            onError={(e) => {
+                              e.currentTarget.style.display = "none";
+                            }}
+                            className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
+                          />
                           <span className="absolute bottom-1 left-1.5 px-2 py-0.5 bg-black/80 text-[10px] font-bold text-white rounded">
                             {i === 0 ? "Sebelum Cuci" : "Sesudah Cuci"}
                           </span>
