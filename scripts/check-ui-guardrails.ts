@@ -250,9 +250,29 @@ function checkMobileNavigationUniqueness(violations: string[]) {
   }
 }
 
+// Mechanical check 4: Hono route wildcards must use /* (not /**)
+function checkHonoWildcards(serverDir: string, violations: string[]) {
+  if (!fs.existsSync(serverDir)) return;
+  const files = fs.readdirSync(serverDir, { withFileTypes: true });
+  for (const file of files) {
+    const full = path.join(serverDir, file.name);
+    if (file.isDirectory()) {
+      checkHonoWildcards(full, violations);
+    } else if (file.name.endsWith(".ts")) {
+      const content = fs.readFileSync(full, "utf-8");
+      if (/["'`]\/[^"'`]*\/\*\*["'`]/.test(content)) {
+        violations.push(
+          `${full} - Invalid Hono double-asterisk wildcard (/**). Use single-asterisk (/*) so routes do not fall through.`
+        );
+      }
+    }
+  }
+}
+
 checkPureTypeScript(violations);
 checkLinguistHygiene(violations);
 checkMobileNavigationUniqueness(violations);
+checkHonoWildcards(path.resolve(process.cwd(), "src", "server"), violations);
 checkFrontendIntegrity(path.resolve(process.cwd(), "src", "client"), violations);
 checkServerSecurity(path.resolve(process.cwd(), "src", "server"), violations);
 
