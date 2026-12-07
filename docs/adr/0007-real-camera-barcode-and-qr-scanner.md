@@ -10,7 +10,7 @@ Accepted
 
 Previously, the sidebar featured a button labeled *"Simulasi Scan Barcode AC"* which hardcoded the asset tag `"AC-MSF-SRV-01"` and opened the unit passport view. This served as a pseudo-code shortcut rather than an authentic field-service workflow.
 
-Technicians on site require the ability to aim their smartphone camera at physical asset tags (printed on Tom & Jerry die-cut sticker sheets) to instantly locate units and log service measurements. Meanwhile, operators in desktop demo environments without webcams need a fallback mode that selects real units from Cloudflare D1 rather than hardcoded mock strings.
+Technicians on site require the ability to aim their smartphone camera at physical asset tags (printed on Label QR Code sticker sheets) to instantly locate units and log service measurements. Meanwhile, operators in desktop demo environments without webcams need a fallback mode that selects real units from Cloudflare D1 rather than hardcoded mock strings.
 
 ## Decision
 

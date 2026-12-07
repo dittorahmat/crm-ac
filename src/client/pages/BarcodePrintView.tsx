@@ -11,8 +11,14 @@ interface PrintableUnit {
   zoneName: string;
 }
 
+type PaperSize = "A3" | "A4" | "CUSTOM";
+type LabelFormat = "COMPACT" | "STANDARD";
+
 export function BarcodePrintView() {
-  const [template, setTemplate] = useState<"TJ108" | "TJ103">("TJ108");
+  const [template, setTemplate] = useState<LabelFormat>("COMPACT");
+  const [paperSize, setPaperSize] = useState<PaperSize>("A3");
+  const [customWidthMm, setCustomWidthMm] = useState<number>(297);
+  const [customHeightMm, setCustomHeightMm] = useState<number>(420);
   const [startOffset, setStartOffset] = useState<number>(0);
   const [qrCodeDataUrls, setQrCodeDataUrls] = useState<Record<string, string>>({});
 
@@ -79,9 +85,26 @@ export function BarcodePrintView() {
     window.print();
   };
 
-  const totalSlots = template === "TJ108" ? 40 : 12;
-  const gridColsClass = template === "TJ108" ? "grid-cols-5" : "grid-cols-3";
+  const totalSlots = template === "COMPACT" ? 40 : 12;
+  const gridColsClass = template === "COMPACT" ? "grid-cols-5" : "grid-cols-3";
   const selectedUnits = units.filter((u) => selectedUnitIds.includes(u.id));
+
+  const safeCustomWidth = Math.max(50, Math.min(1000, Number.isFinite(customWidthMm) ? customWidthMm : 297));
+  const safeCustomHeight = Math.max(50, Math.min(1000, Number.isFinite(customHeightMm) ? customHeightMm : 420));
+
+  const pageSizeCss =
+    paperSize === "A3"
+      ? "A3 portrait"
+      : paperSize === "A4"
+        ? "A4 portrait"
+        : `${safeCustomWidth}mm ${safeCustomHeight}mm`;
+
+  const paperSizeLabel =
+    paperSize === "A3"
+      ? "A3 (297 × 420 mm)"
+      : paperSize === "A4"
+        ? "A4 (210 × 297 mm)"
+        : `Custom (${safeCustomWidth} × ${safeCustomHeight} mm)`;
 
   const gridItems: (PrintableUnit | null)[] = [];
   for (let i = 0; i < startOffset; i++) {
@@ -94,6 +117,7 @@ export function BarcodePrintView() {
 
   return (
     <div className="space-y-8">
+      <style>{`@media print { @page { size: ${pageSizeCss}; margin: 0 !important; } }`}</style>
       {/* Control Panel (Hidden when printing) */}
       <section className="no-print bg-white border border-slate-200 rounded-3xl p-6 sm:p-8 space-y-6 shadow-sm">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-slate-200">
@@ -104,10 +128,10 @@ export function BarcodePrintView() {
             </div>
             <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-slate-900 flex items-center gap-2">
               <QrCode className="w-6 h-6 text-blue-600" />
-              Generator & Cetak Stiker Tom & Jerry
+              Generator & Cetak Label QR Code
             </h1>
             <p className="text-xs sm:text-sm text-slate-500 mt-1">
-              Konfigurasi layout lembar stiker Tom & Jerry standar dengan offset baris/kolom agar stiker sisa tidak terbuang.
+              Konfigurasi layout lembar Label QR Code dengan offset baris/kolom agar stiker sisa tidak terbuang.
             </p>
           </div>
           <button
@@ -120,37 +144,97 @@ export function BarcodePrintView() {
         </div>
 
         {/* Configuration Row */}
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+          {/* Paper Size Selection */}
+          <div className="space-y-2">
+            <label className="block text-xs font-bold text-slate-700">
+              Ukuran Kertas Cetak
+            </label>
+            <div className="grid grid-cols-3 gap-2">
+              {(["A3", "A4", "CUSTOM"] as const).map((size) => (
+                <button
+                  key={size}
+                  type="button"
+                  onClick={() => setPaperSize(size)}
+                  className={`min-h-[48px] px-2 py-2.5 rounded-2xl border text-center transition-all interactive-card ${
+                    paperSize === size
+                      ? "bg-blue-50/80 border-blue-400 text-blue-950 shadow-sm"
+                      : "bg-slate-50 border-slate-200 text-slate-600 hover:border-slate-300"
+                  }`}
+                >
+                  <div className="text-xs font-extrabold text-slate-900">
+                    {size === "CUSTOM" ? "Custom" : size}
+                  </div>
+                  <div className="text-[10px] text-slate-500 font-mono">
+                    {size === "A3" ? "297×420" : size === "A4" ? "210×297" : "mm"}
+                  </div>
+                </button>
+              ))}
+            </div>
+            {paperSize === "CUSTOM" && (
+              <div className="grid grid-cols-2 gap-2 pt-1">
+                <div>
+                  <label className="block text-[10px] font-semibold text-slate-500 mb-1">
+                    Lebar (mm)
+                  </label>
+                  <input
+                    type="number"
+                    inputMode="decimal"
+                    min={50}
+                    max={1000}
+                    value={customWidthMm}
+                    onChange={(e) => setCustomWidthMm(Number(e.target.value) || 297)}
+                    className="w-full px-2.5 py-1.5 text-xs font-mono bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:border-blue-500"
+                  />
+                </div>
+                <div>
+                  <label className="block text-[10px] font-semibold text-slate-500 mb-1">
+                    Tinggi (mm)
+                  </label>
+                  <input
+                    type="number"
+                    inputMode="decimal"
+                    min={50}
+                    max={1000}
+                    value={customHeightMm}
+                    onChange={(e) => setCustomHeightMm(Number(e.target.value) || 420)}
+                    className="w-full px-2.5 py-1.5 text-xs font-mono bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:border-blue-500"
+                  />
+                </div>
+              </div>
+            )}
+          </div>
+
           {/* Template Selection */}
           <div className="space-y-2">
             <label className="block text-xs font-bold text-slate-700">
-              Format Kertas Stiker Tom & Jerry
+              Format Ukuran Label QR Code
             </label>
             <div className="grid grid-cols-2 gap-3">
               <button
                 type="button"
-                onClick={() => setTemplate("TJ108")}
-                className={`p-3.5 rounded-2xl border text-left transition-all interactive-card ${
-                  template === "TJ108"
+                onClick={() => setTemplate("COMPACT")}
+                className={`min-h-[48px] p-3.5 rounded-2xl border text-left transition-all interactive-card ${
+                  template === "COMPACT"
                     ? "bg-blue-50/80 border-blue-400 text-blue-950 shadow-sm"
                     : "bg-slate-50 border-slate-200 text-slate-600 hover:border-slate-300"
                 }`}
               >
-                <div className="text-sm font-extrabold text-slate-900">No. 108</div>
-                <div className="text-[10px] text-slate-500 mt-1 font-mono">38 x 18 mm (40 Stiker)</div>
+                <div className="text-sm font-extrabold text-slate-900">Compact</div>
+                <div className="text-[10px] text-slate-500 mt-1 font-mono">38 x 18 mm (40 Label)</div>
               </button>
 
               <button
                 type="button"
-                onClick={() => setTemplate("TJ103")}
-                className={`p-3.5 rounded-2xl border text-left transition-all interactive-card ${
-                  template === "TJ103"
+                onClick={() => setTemplate("STANDARD")}
+                className={`min-h-[48px] p-3.5 rounded-2xl border text-left transition-all interactive-card ${
+                  template === "STANDARD"
                     ? "bg-blue-50/80 border-blue-400 text-blue-950 shadow-sm"
                     : "bg-slate-50 border-slate-200 text-slate-600 hover:border-slate-300"
                 }`}
               >
-                <div className="text-sm font-extrabold text-slate-900">No. 103</div>
-                <div className="text-[10px] text-slate-500 mt-1 font-mono">64 x 32 mm (12 Stiker)</div>
+                <div className="text-sm font-extrabold text-slate-900">Standard</div>
+                <div className="text-[10px] text-slate-500 mt-1 font-mono">64 x 32 mm (12 Label)</div>
               </button>
             </div>
           </div>
@@ -210,7 +294,7 @@ export function BarcodePrintView() {
           <div>
             <h2 className="text-base font-bold text-slate-900 flex items-center gap-2">
               <Layers className="w-4 h-4 text-blue-600" />
-              Pratinjau Lembar Fisik Tom & Jerry A4 (Skala Millimeter 1:1)
+              Pratinjau Lembar Label QR Code — {paperSizeLabel}
             </h2>
             <p className="text-xs text-slate-500 mt-0.5">
               Kotak bergaris putus-putus menunjukkan stiker kosong yang dilewati sesuai offset yang Anda atur.

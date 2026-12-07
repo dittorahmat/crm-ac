@@ -9,7 +9,7 @@ Accepted
 ## Context
 
 The application manages commercial HVAC operations with two distinct user personas:
-1. **Admin Operasional / Finance / Dispatcher**: Manages enterprise customer contracts, assigns technicians to ServiceOrders, views financial dashboards/turnover, generates and sends PDF invoices, triggers WhatsApp automation, and prints physical Tom & Jerry barcode asset tags.
+1. **Admin Operasional / Finance / Dispatcher**: Manages enterprise customer contracts, assigns technicians to ServiceOrders, views financial dashboards/turnover, generates and sends PDF invoices, triggers WhatsApp automation, and prints physical Label QR Code asset tags.
 2. **Technician (Teknisi Lapangan)**: Operates on-site at customer buildings via mobile/tablet devices to execute ServiceOrders, uploads before/after photo evidence to Cloudflare R2, records technical telemetry (Freon PSI, Ampere, Temperature), collects digital signatures from customer building PICs, and scans ACUnit barcodes.
 
 Previously, user authentication via Better-Auth stored a `role` field (`admin` | `technician`) in D1, but the permissions were not enforced either in the backend REST API routes or in the frontend sidebar navigation.
@@ -27,7 +27,7 @@ In `src/client/App.tsx`:
   - Default view immediately loads the field operational workflow (`service_flow` / Tracking Lapangan).
   - Navigation sidebar is strictly filtered:
     - Visible: *Tracking Lapangan (Real-time)*, *Penjadwalan Teknisi* (Job Dispatch), and *Digital Asset Passport (Scan Barcode)*.
-    - Hidden: *Dashboard Metrik (Omset Finansial)*, *Aset & Customer B2B*, *Cetak Label Tom & Jerry*, *Faktur & Tagihan PDF*, and *Otomasi WhatsApp*.
+    - Hidden: *Dashboard Metrik (Omset Finansial)*, *Aset & Customer B2B*, *Cetak Label QR Code*, *Faktur & Tagihan PDF*, and *Otomasi WhatsApp*.
 - When authenticated as `admin`:
   - Full access to all 7 navigation tabs and metrics command center.
 
