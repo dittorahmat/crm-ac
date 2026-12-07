@@ -15,6 +15,7 @@ import {
   Maximize2,
   X
 } from "lucide-react";
+import { AcSplitScopeChecklist } from "../components/AcSplitScopeChecklist";
 
 interface FieldTrackingViewProps {
   initialUnitTag?: string;
@@ -101,6 +102,7 @@ export function FieldTrackingView({ initialUnitTag }: FieldTrackingViewProps = {
   const [activeUnitTag, setActiveUnitTag] = useState(initialUnitTag || "AC-MSF-SRV-01");
   const [serviceItemId, setServiceItemId] = useState<string>("item_demo_1");
   const [serviceOrderId, setServiceOrderId] = useState<string>("so_1");
+  const [acUnitId, setAcUnitId] = useState<string>("");
 
   // Keep activeUnitTag in sync if prop changes
   useEffect(() => {
@@ -154,9 +156,16 @@ export function FieldTrackingView({ initialUnitTag }: FieldTrackingViewProps = {
             if (itemsRes.ok) {
               const items = (await itemsRes.json()) as any[];
               if (Array.isArray(items) && items.length > 0) {
-                setServiceItemId(items[0].serviceItem.id);
-                if (items[0].acUnit?.assetTag) {
-                  setActiveUnitTag(items[0].acUnit.assetTag);
+                const matchedItem =
+                  (initialUnitTag &&
+                    items.find((i: any) => i.acUnit?.assetTag === initialUnitTag)) ||
+                  items[0];
+                setServiceItemId(matchedItem.serviceItem.id);
+                if (matchedItem.acUnit?.id) {
+                  setAcUnitId(matchedItem.acUnit.id);
+                }
+                if (matchedItem.acUnit?.assetTag) {
+                  setActiveUnitTag(matchedItem.acUnit.assetTag);
                 }
               }
             }
@@ -465,6 +474,12 @@ export function FieldTrackingView({ initialUnitTag }: FieldTrackingViewProps = {
               )}
             </div>
           </div>
+
+          <AcSplitScopeChecklist
+            serviceOrderId={serviceOrderId}
+            acUnitId={acUnitId}
+            acUnitTag={activeUnitTag}
+          />
 
           <div className="flex justify-end pt-2">
             <button

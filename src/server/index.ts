@@ -10,6 +10,7 @@ import { ordersRouter } from "./routes/orders";
 import { evidenceRouter } from "./routes/evidence";
 import { invoicesRouter } from "./routes/invoices";
 import { settingsRouter } from "./routes/settings";
+import { worksheetsRouter } from "./routes/worksheets";
 import { createConfiguredWhatsAppService } from "./services/config";
 
 type Bindings = {
@@ -83,6 +84,7 @@ app.route("/api", ordersRouter);
 app.route("/api", evidenceRouter);
 app.route("/api", invoicesRouter);
 app.route("/api", settingsRouter);
+app.route("/api", worksheetsRouter);
 
 // R2 Storage object server
 app.get("/api/storage/*", async (c) => {
