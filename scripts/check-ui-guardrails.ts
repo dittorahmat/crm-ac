@@ -16,6 +16,7 @@ const BANNED_COLOR_PATTERNS = [
   { pattern: /\b(bg|border|text)-teal-\d+\b/, desc: "Legacy teal-* accent class (use enterprise 'blue-*' or 'slate-*')" },
   { pattern: /\bshadow-xs\b/, desc: "Non-existent Tailwind v4 class 'shadow-xs' (use 'shadow-sm' or 'shadow')" },
   { pattern: /\bbackdrop-blur-xs\b/, desc: "Non-existent Tailwind v4 class 'backdrop-blur-xs' (use 'backdrop-blur-sm')" },
+  { pattern: /\bairy-mesh-header\b/, desc: "Element-specific mesh class 'airy-mesh-header' (use semantic '.airy-mesh-bg' or '.airy-mesh-subtle')" },
 ];
 
 function checkServerSecurity(dir: string, violations: string[]) {

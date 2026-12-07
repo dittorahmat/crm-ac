@@ -17,6 +17,24 @@
   margin-right: auto;
 }
 
+/* Airy Mesh Surface (Outlook-inspired soft pastel gradient) */
+.airy-mesh-bg {
+  background-color: #f8fafc;
+  background-image:
+    radial-gradient(at 0% 20%, rgba(186, 230, 253, 0.75) 0px, transparent 50%),
+    radial-gradient(at 28% 80%, rgba(221, 214, 254, 0.65) 0px, transparent 50%),
+    radial-gradient(at 68% 30%, rgba(254, 215, 170, 0.65) 0px, transparent 55%),
+    radial-gradient(at 95% 60%, rgba(167, 243, 208, 0.55) 0px, transparent 50%);
+}
+
+.airy-mesh-subtle {
+  background-color: #ffffff;
+  background-image:
+    radial-gradient(at 0% 0%, rgba(186, 230, 253, 0.35) 0px, transparent 45%),
+    radial-gradient(at 100% 0%, rgba(254, 215, 170, 0.3) 0px, transparent 45%),
+    radial-gradient(at 50% 100%, rgba(221, 214, 254, 0.25) 0px, transparent 50%);
+}
+
 /* Hover Micro-interactions */
 .interactive-card {
   transition: transform 0.2s cubic-bezier(0.16, 1, 0.3, 1), border-color 0.2s ease, box-shadow 0.2s ease;

@@ -108,20 +108,20 @@ export function App() {
   return (
     <div className="min-h-screen flex flex-col md:flex-row bg-slate-50 text-slate-900">
       {/* Mobile Topbar */}
-      <header className="md:hidden bg-white border-b border-slate-200 p-4 flex items-center justify-between no-print sticky top-0 z-40 shadow-sm">
+      <header className="md:hidden airy-mesh-bg border-b border-slate-200/80 p-4 flex items-center justify-between no-print sticky top-0 z-40 shadow-sm">
         <div className="flex items-center gap-2.5">
-          <div className="h-9 w-9 rounded-xl bg-blue-50 border border-blue-200 flex items-center justify-center text-blue-600">
+          <div className="h-9 w-9 rounded-xl bg-white/85 backdrop-blur-sm border border-blue-200/80 flex items-center justify-center text-blue-600 shadow-sm">
             <Snowflake className="w-5 h-5" />
           </div>
           <div>
             <span className="font-bold tracking-tight text-slate-900 block text-sm">KoolSync Enterprise</span>
-            <span className="text-[10px] text-blue-600 font-semibold">B2B Commercial AC Service</span>
+            <span className="text-[10px] text-blue-700 font-semibold">B2B Commercial AC Service</span>
           </div>
         </div>
         <button
           onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
           aria-label={mobileMenuOpen ? "Tutup menu" : "Buka menu navigasi"}
-          className="min-w-[44px] min-h-[44px] p-2.5 rounded-xl bg-slate-100 border border-slate-200 text-slate-600 hover:text-slate-900 flex items-center justify-center active:scale-95 transition-all"
+          className="min-w-[44px] min-h-[44px] p-2.5 rounded-xl bg-white/85 backdrop-blur-sm border border-slate-200/80 text-slate-700 hover:text-slate-900 flex items-center justify-center active:scale-95 transition-all shadow-sm"
         >
           {mobileMenuOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
         </button>
@@ -142,7 +142,7 @@ export function App() {
       <aside
         className={`${
           mobileMenuOpen ? "fixed inset-y-0 left-0 z-50 shadow-2xl flex" : "hidden"
-        } md:static md:flex md:shadow-none w-72 bg-white border-r border-slate-200 flex-col shrink-0 no-print`}
+        } md:sticky md:top-0 md:h-screen md:flex md:shadow-none w-72 bg-white border-r border-slate-200 flex-col shrink-0 no-print`}
       >
         <div className="p-6 border-b border-slate-100 flex items-center justify-between">
           <div className="flex items-center gap-3">
@@ -253,7 +253,31 @@ export function App() {
       )}
 
       {/* Semantic Main Content Area */}
-      <main className="flex-1 overflow-y-auto p-4 sm:p-6 md:p-10 pb-20 md:pb-6 bg-slate-50 min-h-screen">
+      <div className="flex-1 flex flex-col min-w-0 bg-slate-50 min-h-screen">
+        {/* Desktop Airy Mesh Topbar */}
+        <header className="hidden md:flex airy-mesh-bg border-b border-slate-200/80 px-6 lg:px-10 py-3 items-center justify-between sticky top-0 z-30 no-print">
+          <div className="flex items-center gap-3">
+            <span className="text-sm font-bold text-slate-900 tracking-tight">
+              {navItems.find((n) => n.id === activeTab)?.label || "Detail Unit AC"}
+            </span>
+            <span className="text-slate-300">•</span>
+            <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-white/80 backdrop-blur-sm border border-slate-200/80 text-slate-700 shadow-sm">
+              <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
+              Cloudflare Edge
+            </span>
+          </div>
+          <div className="flex items-center gap-2.5">
+            <button
+              onClick={() => setShowScanModal(true)}
+              className="interactive-button inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-white/90 backdrop-blur-sm border border-slate-200/90 text-xs font-semibold text-slate-700 hover:text-blue-700 hover:border-blue-300 shadow-sm"
+            >
+              <QrCode className="w-4 h-4 text-blue-600" />
+              <span>Scan Tag AC</span>
+            </button>
+          </div>
+        </header>
+
+        <main className="flex-1 overflow-y-auto p-4 sm:p-6 md:p-10 pb-20 md:pb-8">
         <div className="max-w-7xl mx-auto wrap">
           {activeTab === "dashboard" && (currentRole === "admin" ? <AnalyticsDashboardView /> : <FieldTrackingView initialUnitTag={inspectingTag} />)}
           {activeTab === "customers" && (currentRole === "admin" ? (
@@ -278,6 +302,7 @@ export function App() {
           )}
         </div>
       </main>
+      </div>
 
       {/* Persistent Role-Adaptive Bottom Navigation Bar for Mobile (Symmetrically Balanced Grid) */}
       <nav 

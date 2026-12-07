@@ -73,8 +73,8 @@ export function LoginPage({ onLoginSuccess }: { onLoginSuccess: (user?: UserSess
   };
 
   return (
-    <div className="min-h-screen flex items-center justify-center bg-slate-50 px-4 py-12 relative overflow-hidden">
-      <div className="w-full max-w-md bg-white border border-slate-200 rounded-2xl p-8 shadow-sm relative z-10">
+    <div className="min-h-screen flex items-center justify-center airy-mesh-bg px-4 py-12 relative overflow-hidden">
+      <div className="w-full max-w-md bg-white/95 backdrop-blur-md border border-slate-200/90 rounded-3xl p-8 shadow-xl relative z-10">
         <div className="flex items-center gap-3 mb-6">
           <div className="h-10 w-10 rounded-xl bg-blue-50 border border-blue-200 flex items-center justify-center text-blue-600">
             <Wrench className="w-5 h-5" />

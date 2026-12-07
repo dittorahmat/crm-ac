@@ -77,7 +77,7 @@ export function AnalyticsDashboardView() {
   return (
     <div className="space-y-8 wrap">
       {/* Hero Section with Real Commercial HVAC Imagery */}
-      <section className="relative rounded-3xl overflow-hidden border border-slate-200 bg-white shadow-sm">
+      <section className="relative rounded-3xl overflow-hidden border border-slate-200/90 airy-mesh-subtle shadow-sm">
         <div className="absolute inset-0 z-0 opacity-10">
           <img 
             src="https://images.unsplash.com/photo-1621905251189-08b45d6a269e?auto=format&fit=crop&w=1600&q=80" 
