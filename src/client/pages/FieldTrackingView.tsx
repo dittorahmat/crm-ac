@@ -13,12 +13,18 @@ import {
   Star,
   Loader2,
   Maximize2,
-  X
+  X,
+  History
 } from "lucide-react";
 import { AcSplitScopeChecklist } from "../components/AcSplitScopeChecklist";
 import { LogSheet1PhaseForm } from "../components/LogSheet1PhaseForm";
 import { ServiceReportForm } from "../components/ServiceReportForm";
 import { PrintableServiceReportModal } from "../components/PrintableServiceReportModal";
+import {
+  UnitAuditTrailTimeline,
+  type AuditHistoryEntry,
+  type AuditWorksheetEntry,
+} from "../components/UnitAuditTrailTimeline";
 import {
   createDefaultServiceReportData,
   type ServiceReportData,
@@ -105,8 +111,12 @@ function getCanvasCoordinates(
 }
 
 export function FieldTrackingView({ initialUnitTag }: FieldTrackingViewProps = {}) {
+  const [viewMode, setViewMode] = useState<"service" | "audit_trail">("service");
   const [step, setStep] = useState<"inspect" | "measure" | "signature" | "done">("inspect");
   const [activeUnitTag, setActiveUnitTag] = useState(initialUnitTag || "AC-MSF-SRV-01");
+  const [auditWorksheets, setAuditWorksheets] = useState<AuditWorksheetEntry[]>([]);
+  const [auditHistory, setAuditHistory] = useState<AuditHistoryEntry[]>([]);
+  const [auditLoading, setAuditLoading] = useState(false);
   const [serviceItemId, setServiceItemId] = useState<string>("item_demo_1");
   const [serviceOrderId, setServiceOrderId] = useState<string>("so_1");
   const [acUnitId, setAcUnitId] = useState<string>("");
@@ -117,6 +127,35 @@ export function FieldTrackingView({ initialUnitTag }: FieldTrackingViewProps = {
       setActiveUnitTag(initialUnitTag);
     }
   }, [initialUnitTag]);
+
+  // Fetch unit audit trail (worksheets + service history) for activeUnitTag
+  useEffect(() => {
+    let cancelled = false;
+    async function fetchAuditTrail() {
+      if (!activeUnitTag) return;
+      setAuditLoading(true);
+      try {
+        const res = await fetch(`/api/ac-units/tag/${encodeURIComponent(activeUnitTag)}`);
+        if (!res.ok) return;
+        const data = (await res.json()) as {
+          worksheets?: AuditWorksheetEntry[];
+          history?: AuditHistoryEntry[];
+        };
+        if (!cancelled) {
+          setAuditWorksheets(Array.isArray(data.worksheets) ? data.worksheets : []);
+          setAuditHistory(Array.isArray(data.history) ? data.history : []);
+        }
+      } catch (err) {
+        console.error("Failed to fetch unit audit trail:", err);
+      } finally {
+        if (!cancelled) setAuditLoading(false);
+      }
+    }
+    fetchAuditTrail();
+    return () => {
+      cancelled = true;
+    };
+  }, [activeUnitTag]);
 
   // Measurements
   const [beforePsi, setBeforePsi] = useState("65");
@@ -367,8 +406,36 @@ export function FieldTrackingView({ initialUnitTag }: FieldTrackingViewProps = {
           </div>
         </div>
 
-        {/* Steps Breadcrumbs (Responsive Mobile Pills) */}
-        <div className="grid grid-cols-4 gap-1.5 sm:gap-2 mt-6 pt-4 border-t border-slate-200 text-center">
+        {/* Top-level Mode Switcher: Pengerjaan Servis vs Riwayat & Audit Trail */}
+        <div className="flex items-center gap-2 mt-4 pt-4 border-t border-slate-200 overflow-x-auto">
+          <button
+            type="button"
+            onClick={() => setViewMode("service")}
+            className={`min-h-[48px] px-4 py-2 rounded-xl text-xs sm:text-sm font-bold transition-colors whitespace-nowrap shrink-0 ${
+              viewMode === "service"
+                ? "bg-blue-600 text-white shadow-sm"
+                : "bg-slate-50 text-slate-600 border border-slate-200 hover:bg-slate-100"
+            }`}
+          >
+            Pengerjaan Servis
+          </button>
+          <button
+            type="button"
+            onClick={() => setViewMode("audit_trail")}
+            className={`min-h-[48px] px-4 py-2 rounded-xl text-xs sm:text-sm font-bold transition-colors inline-flex items-center gap-2 whitespace-nowrap shrink-0 ${
+              viewMode === "audit_trail"
+                ? "bg-blue-600 text-white shadow-sm"
+                : "bg-slate-50 text-slate-600 border border-slate-200 hover:bg-slate-100"
+            }`}
+          >
+            <History className="w-4 h-4" />
+            <span>Riwayat & Audit Trail</span>
+          </button>
+        </div>
+
+        {viewMode === "service" && (
+        /* Steps Breadcrumbs (Responsive Mobile Pills) */
+        <div className="grid grid-cols-4 gap-1.5 sm:gap-2 mt-4 pt-4 border-t border-slate-200 text-center">
           <button
             onClick={() => setStep("inspect")}
             className={`min-h-[48px] py-2 px-1 rounded-xl text-[11px] sm:text-xs font-medium border transition-all flex flex-col sm:flex-row items-center justify-center gap-0.5 sm:gap-1.5 ${
@@ -414,7 +481,19 @@ export function FieldTrackingView({ initialUnitTag }: FieldTrackingViewProps = {
             <span className="truncate">Selesai</span>
           </button>
         </div>
+        )}
       </section>
+
+      {viewMode === "audit_trail" ? (
+        <section className="space-y-4">
+          <UnitAuditTrailTimeline
+            worksheets={auditWorksheets}
+            history={auditHistory}
+            loading={auditLoading}
+          />
+        </section>
+      ) : (
+        <>
 
       {/* Step 1: Photos Evidence */}
       {step === "inspect" && (
@@ -839,6 +918,8 @@ export function FieldTrackingView({ initialUnitTag }: FieldTrackingViewProps = {
             report={serviceReport}
           />
         </div>
+      )}
+        </>
       )}
     </div>
   );
