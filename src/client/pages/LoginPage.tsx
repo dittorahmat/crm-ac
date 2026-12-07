@@ -2,16 +2,22 @@ import React, { useState } from "react";
 import { Wrench, Shield, ArrowRight, Lock, Mail, UserCheck, Sparkles } from "lucide-react";
 import { signIn } from "../lib/auth";
 
+export type UserRole = "admin" | "technician";
+
 export interface UserSession {
   name: string;
   email: string;
-  role: string;
+  role: UserRole;
+}
+
+function isUserRole(role: unknown): role is UserRole {
+  return role === "admin" || role === "technician";
 }
 
 function extractUserSession(data: unknown): UserSession | null {
   if (!data || typeof data !== "object" || !("user" in data)) return null;
   const user = (data as { user?: Partial<UserSession> }).user;
-  if (!user || typeof user.email !== "string" || typeof user.role !== "string") {
+  if (!user || typeof user.email !== "string" || !isUserRole(user.role)) {
     return null;
   }
   return {
