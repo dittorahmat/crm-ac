@@ -17,6 +17,12 @@ import {
 } from "lucide-react";
 import { AcSplitScopeChecklist } from "../components/AcSplitScopeChecklist";
 import { LogSheet1PhaseForm } from "../components/LogSheet1PhaseForm";
+import { ServiceReportForm } from "../components/ServiceReportForm";
+import { PrintableServiceReportModal } from "../components/PrintableServiceReportModal";
+import {
+  createDefaultServiceReportData,
+  type ServiceReportData,
+} from "../../shared/serviceReport";
 
 interface FieldTrackingViewProps {
   initialUnitTag?: string;
@@ -131,6 +137,10 @@ export function FieldTrackingView({ initialUnitTag }: FieldTrackingViewProps = {
   const [signed, setSigned] = useState(false);
   const [submittingFinal, setSubmittingFinal] = useState(false);
   const [showFullSignatureModal, setShowFullSignatureModal] = useState(false);
+  const [serviceReport, setServiceReport] = useState<ServiceReportData>(
+    createDefaultServiceReportData
+  );
+  const [showPrintReportModal, setShowPrintReportModal] = useState(false);
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const modalCanvasRef = useRef<HTMLCanvasElement | null>(null);
   const isDrawingRef = useRef(false);
@@ -291,6 +301,17 @@ export function FieldTrackingView({ initialUnitTag }: FieldTrackingViewProps = {
         return;
       }
       const signatureDataUrl = canvas.toDataURL("image/png");
+      const payloadReport: ServiceReportData = {
+        ...serviceReport,
+        signatures: {
+          ...serviceReport.signatures,
+          customer: {
+            name: signerName,
+            signatureDataUrl,
+          },
+        },
+      };
+      setServiceReport(payloadReport);
 
       const res = await fetch(`/api/orders/${serviceOrderId}/complete`, {
         method: "POST",
@@ -298,8 +319,10 @@ export function FieldTrackingView({ initialUnitTag }: FieldTrackingViewProps = {
         body: JSON.stringify({
           signatureDataUrl,
           signerName,
-          rating: 5,
-          feedback: "Pekerjaan rapi dan tepat waktu.",
+          rating: payloadReport.evaluationScore,
+          feedback:
+            payloadReport.improvementFeedback || "Pekerjaan rapi dan tepat waktu.",
+          serviceReport: payloadReport,
         }),
       });
 
@@ -587,6 +610,7 @@ export function FieldTrackingView({ initialUnitTag }: FieldTrackingViewProps = {
             acUnitId={acUnitId}
             acUnitTag={activeUnitTag}
           />
+          <ServiceReportForm value={serviceReport} onChange={setServiceReport} />
 
           <div className="flex flex-col sm:flex-row justify-between items-center gap-3 pt-2">
             <button
@@ -756,6 +780,7 @@ export function FieldTrackingView({ initialUnitTag }: FieldTrackingViewProps = {
             acUnitId={acUnitId}
             acUnitTag={activeUnitTag}
           />
+          <ServiceReportForm value={serviceReport} onChange={setServiceReport} />
 
           <div className="flex flex-col sm:flex-row justify-between items-center gap-3 pt-2">
             <button
@@ -789,7 +814,14 @@ export function FieldTrackingView({ initialUnitTag }: FieldTrackingViewProps = {
             </p>
           </div>
 
-          <div className="pt-4 flex items-center justify-center">
+          <div className="pt-4 flex flex-col sm:flex-row items-center justify-center gap-3">
+            <button
+              type="button"
+              onClick={() => setShowPrintReportModal(true)}
+              className="w-full sm:w-auto min-h-[48px] px-6 py-2.5 rounded-xl border border-blue-200 bg-blue-50 hover:bg-blue-100 text-xs font-bold text-blue-700 transition-all flex items-center justify-center"
+            >
+              Cetak Service Report
+            </button>
             <button
               onClick={() => setStep("inspect")}
               className="w-full sm:w-auto min-h-[48px] px-6 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-xs font-bold text-white shadow-sm active:scale-95 transition-all flex items-center justify-center"
@@ -797,6 +829,15 @@ export function FieldTrackingView({ initialUnitTag }: FieldTrackingViewProps = {
               Lihat Detail Rekap
             </button>
           </div>
+          <PrintableServiceReportModal
+            open={showPrintReportModal}
+            onClose={() => setShowPrintReportModal(false)}
+            orderNumber={serviceOrderId}
+            customerName={signerName || "Customer"}
+            locationName="Lokasi Servis"
+            completedDate={new Date().toLocaleDateString("id-ID")}
+            report={serviceReport}
+          />
         </div>
       )}
     </div>
