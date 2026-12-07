@@ -96,11 +96,15 @@ async function uploadSignatureToR2(
   if (!dataUrl) return undefined;
   const r2Key = `signatures/${orderId}_${role}_${Date.now()}.png`;
   if (r2) {
-    const base64Data = dataUrl.replace(/^data:image\/\w+;base64,/, "");
-    const buffer = Uint8Array.from(atob(base64Data), (ch) => ch.charCodeAt(0));
-    await r2.put(r2Key, buffer, {
-      httpMetadata: { contentType: "image/png" },
-    });
+    try {
+      const base64Data = dataUrl.replace(/^data:image\/\w+;base64,/, "");
+      const buffer = Uint8Array.from(atob(base64Data), (ch) => ch.charCodeAt(0));
+      await r2.put(r2Key, buffer, {
+        httpMetadata: { contentType: "image/png" },
+      });
+    } catch {
+      return undefined;
+    }
   }
   return `/api/storage/${r2Key}`;
 }
@@ -139,8 +143,11 @@ evidenceRouter.post("/orders/:id/complete", async (c) => {
   );
 
   const now = new Date();
+  const jobStatus = serviceReport?.jobStatus;
   const orderStatus =
-    serviceReport?.jobStatus === "INPROGRESS" ? "IN_PROGRESS" : "COMPLETED";
+    !jobStatus || jobStatus === "COMPLETED" || jobStatus === "FINISH"
+      ? "COMPLETED"
+      : "IN_PROGRESS";
 
   await db
     .update(schema.serviceOrders)

@@ -33,7 +33,7 @@ export interface AuditHistoryEntry {
     serviceType: string;
     status: string;
     psiBefore?: number | null;
-    psiAfter?: number | null;
+    afterPressurePsi?: number | null;
     tempBefore?: number | null;
     tempAfter?: number | null;
     ampereBefore?: number | null;
@@ -244,21 +244,21 @@ export function UnitAuditTrailTimeline({
               {ws.worksheetType === "log_sheet_1phase" && (
                 <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 pt-2 border-t border-slate-100 text-xs">
                   <div className="bg-slate-50 rounded-lg p-2">
-                    <span className="text-[10px] text-slate-500 block">Temp Supply/Return</span>
+                    <span className="text-[10px] text-slate-500 block">Temp Ruang</span>
                     <span className="font-semibold text-slate-900">
-                      {data.supplyTemp ?? "-"}°C / {data.returnTemp ?? "-"}°C
+                      {data.roomTemp ?? data.supplyTemp ?? "-"}°C
                     </span>
                   </div>
                   <div className="bg-slate-50 rounded-lg p-2">
                     <span className="text-[10px] text-slate-500 block">Ampere</span>
                     <span className="font-semibold text-slate-900">
-                      {data.runningAmpere ?? data.ampere ?? "-"} A
+                      {data.compressorAmpere ?? data.runningAmpere ?? data.ampere ?? "-"} A
                     </span>
                   </div>
                   <div className="bg-slate-50 rounded-lg p-2">
                     <span className="text-[10px] text-slate-500 block">Tekanan PSI</span>
                     <span className="font-semibold text-slate-900">
-                      {data.suctionPsi ?? data.psi ?? "-"} PSI
+                      {data.pressure ?? data.suctionPsi ?? data.psi ?? "-"} PSI
                     </span>
                   </div>
                   <div className="bg-slate-50 rounded-lg p-2">
@@ -270,10 +270,16 @@ export function UnitAuditTrailTimeline({
 
               {ws.worksheetType === "service_report" && (
                 <div className="pt-2 border-t border-slate-100 space-y-1.5 text-xs text-slate-700">
-                  {data.workSummary && (
+                  {data.factFinding && (
                     <p className="break-words">
-                      <span className="font-semibold text-slate-900">Ringkasan: </span>
-                      {String(data.workSummary)}
+                      <span className="font-semibold text-slate-900">Temuan: </span>
+                      {String(data.factFinding)}
+                    </p>
+                  )}
+                  {data.actionTaken && (
+                    <p className="break-words">
+                      <span className="font-semibold text-slate-900">Tindakan: </span>
+                      {String(data.actionTaken)}
                     </p>
                   )}
                   {data.recommendations && (
@@ -352,12 +358,12 @@ export function UnitAuditTrailTimeline({
               </span>
             </div>
 
-            {(h.item.psiAfter != null || h.item.tempAfter != null || h.item.ampereAfter != null) && (
+            {(h.item.afterPressurePsi != null || h.item.tempAfter != null || h.item.ampereAfter != null) && (
               <div className="grid grid-cols-3 gap-2 pt-2 border-t border-slate-100 text-xs">
                 <div className="bg-slate-50 rounded-lg p-2 flex items-center gap-1.5">
                   <Gauge className="w-3.5 h-3.5 text-blue-600 shrink-0" />
                   <span className="font-semibold text-slate-900 truncate">
-                    {h.item.psiAfter ?? "-"} PSI
+                    {h.item.afterPressurePsi ?? "-"} PSI
                   </span>
                 </div>
                 <div className="bg-slate-50 rounded-lg p-2 flex items-center gap-1.5">

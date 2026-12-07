@@ -202,7 +202,28 @@ export function PrintableVisitSummaryModal({
                     {zone.units.length} Unit
                   </span>
                 </div>
-                <div className="overflow-x-auto">
+                <div className="sm:hidden divide-y divide-slate-100">
+                  {zone.units.map((unit) => (
+                    <div key={unit.id} className="p-3 bg-white space-y-1.5 text-xs">
+                      <div className="flex items-center justify-between gap-2">
+                        <span className="font-mono font-bold text-slate-900">
+                          {unit.assetTag}
+                        </span>
+                        <span className="inline-block px-2 py-0.5 rounded bg-slate-100 text-slate-700 font-semibold text-[11px] whitespace-nowrap">
+                          {unit.status}
+                        </span>
+                      </div>
+                      <p className="text-slate-700 font-medium">
+                        {unit.brand} {unit.model}
+                      </p>
+                      <p className="text-slate-500">
+                        {unit.acType}
+                        {unit.capacityBtu ? ` • ${unit.capacityBtu.toLocaleString("id-ID")} BTU` : ""}
+                      </p>
+                    </div>
+                  ))}
+                </div>
+                <div className="hidden sm:block overflow-x-auto">
                   <table className="w-full text-left text-xs">
                     <thead className="bg-white border-b border-slate-200 text-slate-500">
                       <tr>
@@ -337,6 +358,9 @@ export function PrintableVisitSummaryModal({
                     }
                     alt="Tanda tangan teknisi"
                     className="max-h-16 object-contain"
+                    onError={(e) => {
+                      (e.currentTarget as HTMLImageElement).style.display = "none";
+                    }}
                   />
                 ) : (
                   <span className="text-[11px] text-slate-400">Tanda Tangan</span>
@@ -355,6 +379,9 @@ export function PrintableVisitSummaryModal({
                     }
                     alt="Tanda tangan customer"
                     className="max-h-16 object-contain"
+                    onError={(e) => {
+                      (e.currentTarget as HTMLImageElement).style.display = "none";
+                    }}
                   />
                 ) : (
                   <span className="text-[11px] text-slate-400">Tanda Tangan</span>

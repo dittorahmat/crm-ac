@@ -95,7 +95,7 @@ function MiniSignaturePad({
         <button
           type="button"
           onClick={clear}
-          className="min-h-[44px] px-3 py-1 rounded-lg border border-slate-200 bg-white text-red-600 hover:bg-red-50 text-xs font-semibold"
+          className="min-h-[48px] px-3 py-1 rounded-lg border border-slate-200 bg-white text-red-600 hover:bg-red-50 text-xs font-semibold"
         >
           Hapus
         </button>
@@ -105,7 +105,7 @@ function MiniSignaturePad({
         value={name}
         onChange={(e) => onNameChange(e.target.value)}
         placeholder={`Nama ${label}`}
-        className="w-full px-3 py-2 bg-white border border-slate-200 rounded-xl text-xs text-slate-900 focus:outline-none focus:border-blue-500"
+        className="w-full min-h-[48px] px-3 py-2 bg-white border border-slate-200 rounded-xl text-xs text-slate-900 focus:outline-none focus:border-blue-500"
       />
       <div className="bg-white border border-slate-300 rounded-xl overflow-hidden">
         <canvas
@@ -221,7 +221,7 @@ export function ServiceReportForm({ value, onChange }: ServiceReportFormProps) {
               type="time"
               value={value.timeLogs.arrivalTime}
               onChange={(e) => updateTimeLogs({ arrivalTime: e.target.value })}
-              className="w-full px-2.5 py-2 bg-white border border-slate-200 rounded-lg text-xs text-slate-900"
+              className="w-full min-h-[48px] px-2.5 py-2 bg-white border border-slate-200 rounded-lg text-xs text-slate-900"
             />
           </div>
           <div>
@@ -232,7 +232,7 @@ export function ServiceReportForm({ value, onChange }: ServiceReportFormProps) {
               type="time"
               value={value.timeLogs.leavingTime}
               onChange={(e) => updateTimeLogs({ leavingTime: e.target.value })}
-              className="w-full px-2.5 py-2 bg-white border border-slate-200 rounded-lg text-xs text-slate-900"
+              className="w-full min-h-[48px] px-2.5 py-2 bg-white border border-slate-200 rounded-lg text-xs text-slate-900"
             />
           </div>
           <div>
@@ -247,7 +247,7 @@ export function ServiceReportForm({ value, onChange }: ServiceReportFormProps) {
               onChange={(e) =>
                 updateTimeLogs({ mealBreakMinutes: Number(e.target.value) || 0 })
               }
-              className="w-full px-2.5 py-2 bg-white border border-slate-200 rounded-lg text-xs text-slate-900"
+              className="w-full min-h-[48px] px-2.5 py-2 bg-white border border-slate-200 rounded-lg text-xs text-slate-900"
             />
           </div>
           <div>
@@ -262,7 +262,7 @@ export function ServiceReportForm({ value, onChange }: ServiceReportFormProps) {
               onChange={(e) =>
                 updateTimeLogs({ totalTravelMinutes: Number(e.target.value) || 0 })
               }
-              className="w-full px-2.5 py-2 bg-white border border-slate-200 rounded-lg text-xs text-slate-900"
+              className="w-full min-h-[48px] px-2.5 py-2 bg-white border border-slate-200 rounded-lg text-xs text-slate-900"
             />
           </div>
           <div>
@@ -277,7 +277,7 @@ export function ServiceReportForm({ value, onChange }: ServiceReportFormProps) {
               onChange={(e) =>
                 updateTimeLogs({ actualWorkingMinutes: Number(e.target.value) || 0 })
               }
-              className="w-full px-2.5 py-2 bg-white border border-slate-200 rounded-lg text-xs text-slate-900"
+              className="w-full min-h-[48px] px-2.5 py-2 bg-white border border-slate-200 rounded-lg text-xs text-slate-900"
             />
           </div>
         </div>

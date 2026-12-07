@@ -578,11 +578,13 @@ export function FieldTrackingView({ initialUnitTag }: FieldTrackingViewProps = {
             </div>
           </div>
 
-          <AcSplitScopeChecklist
-            serviceOrderId={serviceOrderId}
-            acUnitId={acUnitId}
-            acUnitTag={activeUnitTag}
-          />
+          {acUnitId && (
+            <AcSplitScopeChecklist
+              serviceOrderId={serviceOrderId}
+              acUnitId={acUnitId}
+              acUnitTag={activeUnitTag}
+            />
+          )}
 
           <div className="flex justify-end pt-2">
             <button
@@ -684,12 +686,13 @@ export function FieldTrackingView({ initialUnitTag }: FieldTrackingViewProps = {
             </div>
           </div>
 
-          <LogSheet1PhaseForm
-            serviceOrderId={serviceOrderId}
-            acUnitId={acUnitId}
-            acUnitTag={activeUnitTag}
-          />
-          <ServiceReportForm value={serviceReport} onChange={setServiceReport} />
+          {acUnitId && (
+            <LogSheet1PhaseForm
+              serviceOrderId={serviceOrderId}
+              acUnitId={acUnitId}
+              acUnitTag={activeUnitTag}
+            />
+          )}
 
           <div className="flex flex-col sm:flex-row justify-between items-center gap-3 pt-2">
             <button
@@ -854,11 +857,6 @@ export function FieldTrackingView({ initialUnitTag }: FieldTrackingViewProps = {
             </div>
           )}
 
-          <LogSheet1PhaseForm
-            serviceOrderId={serviceOrderId}
-            acUnitId={acUnitId}
-            acUnitTag={activeUnitTag}
-          />
           <ServiceReportForm value={serviceReport} onChange={setServiceReport} />
 
           <div className="flex flex-col sm:flex-row justify-between items-center gap-3 pt-2">

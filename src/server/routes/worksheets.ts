@@ -46,7 +46,7 @@ worksheetsRouter.get("/orders/:orderId/worksheets", async (c) => {
   return c.json(
     rows.map((row: typeof schema.serviceWorksheets.$inferSelect) => ({
       ...row,
-      data: JSON.parse(row.dataJson) as Record<string, boolean>,
+      data: JSON.parse(row.dataJson) as Record<string, boolean | string>,
     }))
   );
 });
@@ -79,7 +79,7 @@ worksheetsRouter.get(
     return c.json({
       worksheet: {
         ...existing,
-        data: JSON.parse(existing.dataJson) as Record<string, boolean>,
+        data: JSON.parse(existing.dataJson) as Record<string, boolean | string>,
       },
     });
   }

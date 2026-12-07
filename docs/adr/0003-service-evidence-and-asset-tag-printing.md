@@ -20,7 +20,7 @@ Field technicians must capture before/after photos, technical parameters (ampera
 2. **AssetTag Label Generation & Zero-Margin Print Rules**:
    - The React client implements a print layout engine parameterized by Label QR Code dimensions (grid rows/columns, label dimensions, paper size A3/A4/Custom, margins, and gutter gaps).
    - A `startOffset` integer allows starting the print from any cell index (skipping previously printed labels on a physical sheet).
-   - **Crucial Print Calibrations**: Print CSS must specify `@page { size: A4 portrait; margin: 0 !important; }` and `body { margin: 0 !important; padding: 0 !important; }` to eliminate browser default page margins that distort physical die-cut label alignment.
+   - **Crucial Print Calibrations**: Print CSS must specify `@page { size: <paperSize>; margin: 0 !important; }` (defaulting to A3, with A4 and Custom paper sizes) and `body { margin: 0 !important; padding: 0 !important; }` to eliminate browser default page margins that distort physical die-cut label alignment.
 
 ## Consequences
 
@@ -30,4 +30,4 @@ Field technicians must capture before/after photos, technical parameters (ampera
 - Complete operational utility on Label QR Code sticker sheets without specialized label printers.
 
 ### Negative / Trade-offs
-- Client-side print CSS requires strict millimeter (`mm`) page setups (`@page { size: A4; margin: 0; }`) to ensure browser print dialogs line up exactly with physical die-cut stickers.
+- Client-side print CSS requires strict millimeter (`mm`) page setups (`@page { size: <paperSize>; margin: 0; }`, default A3) to ensure browser print dialogs line up exactly with physical die-cut stickers.
