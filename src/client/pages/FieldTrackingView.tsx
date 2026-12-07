@@ -16,6 +16,7 @@ import {
   X
 } from "lucide-react";
 import { AcSplitScopeChecklist } from "../components/AcSplitScopeChecklist";
+import { LogSheet1PhaseForm } from "../components/LogSheet1PhaseForm";
 
 interface FieldTrackingViewProps {
   initialUnitTag?: string;
@@ -581,6 +582,12 @@ export function FieldTrackingView({ initialUnitTag }: FieldTrackingViewProps = {
             </div>
           </div>
 
+          <LogSheet1PhaseForm
+            serviceOrderId={serviceOrderId}
+            acUnitId={acUnitId}
+            acUnitTag={activeUnitTag}
+          />
+
           <div className="flex flex-col sm:flex-row justify-between items-center gap-3 pt-2">
             <button
               onClick={() => setStep("inspect")}
@@ -743,6 +750,12 @@ export function FieldTrackingView({ initialUnitTag }: FieldTrackingViewProps = {
               </div>
             </div>
           )}
+
+          <LogSheet1PhaseForm
+            serviceOrderId={serviceOrderId}
+            acUnitId={acUnitId}
+            acUnitTag={activeUnitTag}
+          />
 
           <div className="flex flex-col sm:flex-row justify-between items-center gap-3 pt-2">
             <button

@@ -1,4 +1,4 @@
-export type WorksheetType = "ac_split_scope";
+export type WorksheetType = "ac_split_scope" | "log_sheet_1phase";
 
 export interface WorksheetChecklistItem {
   key: string;
@@ -34,7 +34,7 @@ export function createDefaultAcSplitScopeState(): AcSplitScopeState {
 
 export function countCompletedWorksheetItems(
   worksheetType: WorksheetType,
-  data: Record<string, boolean>
+  data: Record<string, boolean | string>
 ): { completedCount: number; totalCount: number } {
   if (worksheetType === "ac_split_scope") {
     const totalCount = AC_SPLIT_SCOPE_ITEMS.length;
@@ -44,9 +44,81 @@ export function countCompletedWorksheetItems(
     );
     return { completedCount, totalCount };
   }
+  if (worksheetType === "log_sheet_1phase") {
+    const totalCount = LOG_SHEET_1PHASE_FIELDS.length;
+    const completedCount = LOG_SHEET_1PHASE_FIELDS.reduce((acc, key) => {
+      const val = data[key];
+      return typeof val === "string" && val.trim().length > 0 ? acc + 1 : acc;
+    }, 0);
+    return { completedCount, totalCount };
+  }
   const keys = Object.keys(data);
   return {
     completedCount: keys.filter((k) => Boolean(data[k])).length,
     totalCount: keys.length,
+  };
+}
+
+export interface LogSheet1PhaseData {
+  projectName: string;
+  dateCommissioned: string;
+  zone: string;
+  indoorModel: string;
+  indoorSerialNumber: string;
+  indoorUnitTag: string;
+  outdoorModel: string;
+  outdoorSerialNumber: string;
+  outdoorUnitTag: string;
+  roomTemp: string;
+  tempSetting: string;
+  voltage: string;
+  compressorAmpere: string;
+  rla: string;
+  pressure: string;
+  result: "Normal" | "Perlu Perhatian" | "Rusak" | "";
+  recommendation: string;
+}
+
+export const LOG_SHEET_1PHASE_FIELDS: readonly (keyof LogSheet1PhaseData)[] = [
+  "projectName",
+  "dateCommissioned",
+  "zone",
+  "indoorModel",
+  "indoorSerialNumber",
+  "indoorUnitTag",
+  "outdoorModel",
+  "outdoorSerialNumber",
+  "outdoorUnitTag",
+  "roomTemp",
+  "tempSetting",
+  "voltage",
+  "compressorAmpere",
+  "rla",
+  "pressure",
+  "result",
+  "recommendation",
+] as const;
+
+export function createDefaultLogSheet1PhaseData(
+  defaults?: Partial<LogSheet1PhaseData>
+): LogSheet1PhaseData {
+  return {
+    projectName: defaults?.projectName ?? "",
+    dateCommissioned: defaults?.dateCommissioned ?? "",
+    zone: defaults?.zone ?? "",
+    indoorModel: defaults?.indoorModel ?? "",
+    indoorSerialNumber: defaults?.indoorSerialNumber ?? "",
+    indoorUnitTag: defaults?.indoorUnitTag ?? "",
+    outdoorModel: defaults?.outdoorModel ?? "",
+    outdoorSerialNumber: defaults?.outdoorSerialNumber ?? "",
+    outdoorUnitTag: defaults?.outdoorUnitTag ?? "",
+    roomTemp: defaults?.roomTemp ?? "",
+    tempSetting: defaults?.tempSetting ?? "",
+    voltage: defaults?.voltage ?? "",
+    compressorAmpere: defaults?.compressorAmpere ?? "",
+    rla: defaults?.rla ?? "",
+    pressure: defaults?.pressure ?? "",
+    result: defaults?.result ?? "",
+    recommendation: defaults?.recommendation ?? "",
   };
 }

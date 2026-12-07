@@ -21,10 +21,10 @@ export const worksheetsRouter = new Hono<{
 worksheetsRouter.use("*", requireRole(["admin", "technician"]));
 
 const upsertWorksheetSchema = z.object({
-  data: z.record(z.string(), z.boolean()),
+  data: z.record(z.string(), z.union([z.boolean(), z.string()])),
 });
 
-const worksheetTypeSchema = z.enum(["ac_split_scope"]);
+const worksheetTypeSchema = z.enum(["ac_split_scope", "log_sheet_1phase"]);
 
 // List all worksheets for a ServiceOrder (optionally filtered by acUnitId)
 worksheetsRouter.get("/orders/:orderId/worksheets", async (c) => {
