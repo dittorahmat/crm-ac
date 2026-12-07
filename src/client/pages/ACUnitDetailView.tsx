@@ -69,7 +69,7 @@ export function ACUnitDetailView({ assetTag, onBack }: ACUnitDetailProps) {
           </div>
           <h2 className="text-lg font-bold text-slate-900">Unit AC Tidak Ditemukan</h2>
           <p className="text-xs text-slate-500 max-w-sm mx-auto">
-            Asset tag <strong className="font-mono text-slate-800">{assetTag}</strong> belum terdaftar di database D1 atau barcode tidak valid.
+            Asset tag <strong className="font-mono text-slate-800">{assetTag}</strong> belum terdaftar di database atau barcode tidak valid.
           </p>
         </section>
       </div>
@@ -406,7 +406,7 @@ export function ACUnitDetailView({ assetTag, onBack }: ACUnitDetailProps) {
               Riwayat Perbaikan & Perawatan Lengkap (Service History)
             </h2>
             <p className="text-xs text-slate-500 mt-0.5">
-              Seluruh rekam jejak pengerjaan teknisi, penggantian suku cadang, foto bukti R2, dan tanda tangan PIC untuk unit ini
+              Seluruh rekam jejak pengerjaan teknisi, penggantian suku cadang, foto bukti, dan tanda tangan PIC untuk unit ini
             </p>
           </div>
           <span className="text-xs text-blue-700 font-bold font-mono bg-blue-50 px-3 py-1 rounded-full border border-blue-200">
@@ -466,7 +466,7 @@ export function ACUnitDetailView({ assetTag, onBack }: ACUnitDetailProps) {
                 {history.evidencePhotos.length > 0 && (
                   <div className="pt-2">
                     <span className="text-[10px] uppercase font-bold text-slate-500 tracking-wider mb-2 block">
-                      Foto Bukti di R2 Storage:
+                      Foto Bukti:
                     </span>
                     <div className="grid grid-cols-2 sm:flex gap-3">
                       {history.evidencePhotos.map((photo: string, i: number) => (

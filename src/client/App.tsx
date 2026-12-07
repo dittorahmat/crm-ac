@@ -176,7 +176,7 @@ export function App() {
             <div className="flex items-center gap-1.5 mt-0.5">
               <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
               <span className="text-[10px] uppercase font-mono font-semibold text-slate-500 truncate">
-                {user.role} • Cloudflare Edge
+                {user.role} • Terhubung
               </span>
             </div>
           </div>
@@ -263,7 +263,7 @@ export function App() {
             <span className="text-slate-300">•</span>
             <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-white/80 backdrop-blur-sm border border-slate-200/80 text-slate-700 shadow-sm">
               <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
-              Cloudflare Edge
+              Sistem Aktif
             </span>
           </div>
           <div className="flex items-center gap-2.5">

@@ -169,7 +169,7 @@ export function FieldTrackingView({ initialUnitTag }: FieldTrackingViewProps = {
   const [beforePhoto, setBeforePhoto] = useState<string | null>(null);
   const [afterPhoto, setAfterPhoto] = useState<string | null>(null);
   const [uploading, setUploading] = useState(false);
-  const [syncStatus, setSyncStatus] = useState<string>("Siap Sinkron R2");
+  const [syncStatus, setSyncStatus] = useState<string>("Siap Sinkron");
 
   // Signer & Real Canvas
   const [signerName, setSignerName] = useState("Bpk. Rahmat (PIC Gedung)");
@@ -231,7 +231,7 @@ export function FieldTrackingView({ initialUnitTag }: FieldTrackingViewProps = {
   // Upload handler for R2
   const handleUploadPhoto = async (type: "before" | "after", file: File) => {
     setUploading(true);
-    setSyncStatus("Mengunggah ke R2...");
+    setSyncStatus("Mengunggah foto...");
     try {
       const formData = new FormData();
       formData.append("file", file);
@@ -247,9 +247,9 @@ export function FieldTrackingView({ initialUnitTag }: FieldTrackingViewProps = {
         const data = (await res.json()) as { photoUrl: string; key: string };
         if (type === "before") setBeforePhoto(data.photoUrl);
         else setAfterPhoto(data.photoUrl);
-        setSyncStatus(`Tersimpan di R2 (${data.key})`);
+        setSyncStatus("Foto tersimpan");
       } else {
-        alert("Gagal mengunggah foto ke R2.");
+        alert("Gagal mengunggah foto.");
         setSyncStatus("Gagal sinkron");
       }
     } catch (err) {
@@ -320,7 +320,7 @@ export function FieldTrackingView({ initialUnitTag }: FieldTrackingViewProps = {
           notes: "Pembersihan evaporator tuntas, freon optimal.",
         }),
       });
-      setSyncStatus("Parameter tersimpan di D1");
+      setSyncStatus("Parameter tersimpan");
       setStep("signature");
     } catch (err) {
       console.error("Failed to save measurements:", err);
@@ -504,7 +504,7 @@ export function FieldTrackingView({ initialUnitTag }: FieldTrackingViewProps = {
               Upload Bukti Foto Kondisi (Before & After)
             </h3>
             <p className="text-xs text-slate-500 mt-1">
-              Foto dikompresi otomatis di sisi browser teknisi dan disimpan aman ke Cloudflare R2 bucket.
+              Foto dikompresi otomatis di sisi browser teknisi dan disimpan aman ke penyimpanan cloud.
             </p>
           </div>
 
@@ -887,7 +887,7 @@ export function FieldTrackingView({ initialUnitTag }: FieldTrackingViewProps = {
           <div>
             <h3 className="text-lg font-bold text-slate-900">Servis Sukses & Tersimpan ke Edge</h3>
             <p className="text-xs text-slate-500 mt-1 max-w-md mx-auto">
-              Bukti foto telah terunggah ke Cloudflare R2, status unit diubah ke ACTIVE, dan faktur PDF siap diterbitkan otomatis via email.
+              Bukti foto telah terunggah ke penyimpanan cloud, status unit diubah ke ACTIVE, dan faktur PDF siap diterbitkan otomatis via email.
             </p>
           </div>
 

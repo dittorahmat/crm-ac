@@ -90,7 +90,7 @@ export function WhatsAppReminderView() {
             Otomasi Pengingat WhatsApp (Siklus 3-6 Bulan)
           </h2>
           <p className="text-xs md:text-sm text-slate-500">
-            Cloudflare Cron Trigger mendeteksi unit yang mendekati jatuh tempo dan mengirim notifikasi WhatsApp otomatis
+            Sistem otomatis mendeteksi unit yang mendekati jatuh tempo dan mengirim notifikasi WhatsApp otomatis
           </p>
         </div>
       </div>
@@ -109,7 +109,7 @@ export function WhatsAppReminderView() {
               </span>
             </div>
             <p className="text-xs text-slate-500 mt-1">
-              WhatsApp Business Platform resmi via Cloudflare Edge fetch.
+              WhatsApp Business Platform resmi secara otomatis.
             </p>
           </div>
         </div>

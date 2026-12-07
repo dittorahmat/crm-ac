@@ -137,8 +137,8 @@ export function BarcodeScanModal({ isOpen, onClose, onSelectTag, userRole = "adm
       console.error("Failed to start camera scanner:", err);
       setCameraError(
         err.message?.includes("NotAllowedError")
-          ? "Izin akses kamera ditolak. Silakan izinkan kamera di browser atau gunakan tab 'Pilih dari Database AC D1'."
-          : "Kamera tidak terdeteksi atau tidak didukung di perangkat ini. Silakan gunakan tab 'Pilih dari Database AC D1'."
+          ? "Izin akses kamera ditolak. Silakan izinkan kamera di browser atau gunakan tab 'Pilih dari Database AC'."
+          : "Kamera tidak terdeteksi atau tidak didukung di perangkat ini. Silakan gunakan tab 'Pilih dari Database AC'."
       );
       setCameraScanning(false);
     }
@@ -195,7 +195,7 @@ export function BarcodeScanModal({ isOpen, onClose, onSelectTag, userRole = "adm
                 Scan Barcode / QR AC
               </h3>
               <p className="text-[11px] sm:text-xs text-slate-500 line-clamp-1">
-                Kamera Label QR Code atau database D1
+                Kamera Label QR Code atau database AC
               </p>
             </div>
           </div>
@@ -217,7 +217,7 @@ export function BarcodeScanModal({ isOpen, onClose, onSelectTag, userRole = "adm
             {(
               [
                 { mode: "camera", icon: Camera, label: "Kamera Langsung" },
-                { mode: "picker", icon: Layers, label: `Database D1 (${units.length})` },
+                { mode: "picker", icon: Layers, label: `Database AC (${units.length})` },
               ] as const
             ).map(({ mode, icon: Icon, label }) => (
               <button
@@ -262,7 +262,7 @@ export function BarcodeScanModal({ isOpen, onClose, onSelectTag, userRole = "adm
                       onClick={() => setActiveMode("picker")}
                       className="px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold rounded-xl transition-all shadow-sm"
                     >
-                      Buka Database AC D1
+                      Buka Database AC
                     </button>
                   </div>
                 )}
@@ -292,7 +292,7 @@ export function BarcodeScanModal({ isOpen, onClose, onSelectTag, userRole = "adm
               {/* Units List */}
               <div className="space-y-2 max-h-[300px] overflow-y-auto pr-1">
                 {loadingUnits ? (
-                  <div className="py-8 text-center text-xs text-slate-500">Memuat unit AC dari D1...</div>
+                  <div className="py-8 text-center text-xs text-slate-500">Memuat unit AC...</div>
                 ) : filteredUnits.length === 0 ? (
                   <div className="py-8 text-center text-xs text-slate-500">Tidak ada unit AC yang cocok.</div>
                 ) : (

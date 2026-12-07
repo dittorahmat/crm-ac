@@ -183,7 +183,7 @@ export function LoginPage({ onLoginSuccess }: { onLoginSuccess: (user?: UserSess
 
         <div className="mt-6 pt-4 border-t border-slate-100 text-center">
           <p className="text-[11px] text-slate-500">
-            Login terlindungi enkripsi Cloudflare Edge & Better-Auth
+            Login terlindungi enkripsi keamanan sistem
           </p>
         </div>
       </div>

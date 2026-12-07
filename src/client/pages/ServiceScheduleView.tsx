@@ -136,7 +136,7 @@ export function ServiceScheduleView() {
         await fetchOrders();
         setShowDispatchModal(false);
       } else {
-        alert("Gagal memperbarui status order ke D1.");
+        alert("Gagal memperbarui status order ke server.");
       }
     } catch (err) {
       console.error("Failed to dispatch technician:", err);

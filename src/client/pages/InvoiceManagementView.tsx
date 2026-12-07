@@ -106,7 +106,7 @@ export function InvoiceManagementView() {
             Faktur & Tagihan Servis (Otomatis Email PDF)
           </h2>
           <p className="text-xs md:text-sm text-slate-500">
-            Faktur otomatis dibuat dari order servis yang tuntas, disimpan di R2, dan dikirim via transactional email
+            Faktur otomatis dibuat dari order servis yang tuntas, disimpan aman, dan dikirim via transactional email
           </p>
         </div>
       </div>
@@ -186,14 +186,14 @@ export function InvoiceManagementView() {
                       target="_blank"
                       rel="noopener noreferrer"
                       className="p-2 rounded-xl bg-white hover:bg-slate-100 text-blue-600 hover:text-blue-800 border border-slate-200 shadow-sm transition-colors flex items-center gap-1 text-xs font-bold"
-                      title="Buka Dokumen Faktur R2"
+                      title="Buka Dokumen Faktur"
                     >
                       <Download className="w-4 h-4" />
-                      <span className="hidden sm:inline">R2 Faktur</span>
+                      <span className="hidden sm:inline">Lihat Faktur</span>
                     </a>
                   ) : (
                     <button
-                      onClick={() => alert(`Faktur ${inv.invoiceNumber} sedang di-render di R2 storage`)}
+                      onClick={() => alert(`Faktur ${inv.invoiceNumber} sedang di-render`)}
                       className="p-2 rounded-xl bg-white hover:bg-slate-100 text-slate-600 hover:text-slate-900 border border-slate-200 shadow-sm transition-colors"
                       title="Lihat Faktur"
                     >

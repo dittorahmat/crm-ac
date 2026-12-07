@@ -67,7 +67,7 @@ export function SystemSettingsView() {
         setSaveSuccess(true);
         setTimeout(() => setSaveSuccess(false), 3000);
       } else {
-        alert("Gagal menyimpan konfigurasi ke D1.");
+        alert("Gagal menyimpan konfigurasi ke sistem.");
       }
     } catch (err) {
       console.error("Save settings error:", err);
@@ -123,7 +123,7 @@ export function SystemSettingsView() {
               Pengaturan Gateway & Otomasi
             </h2>
             <p className="text-xs md:text-sm text-slate-500 mt-1">
-              Kelola kredensial Meta WhatsApp Cloud API, Fonnte Fallback, dan Resend Email langsung ke Cloudflare D1
+              Kelola kredensial Meta WhatsApp Cloud API, Fonnte Fallback, dan Resend Email secara terpusat
             </p>
           </div>
         </div>
@@ -131,7 +131,7 @@ export function SystemSettingsView() {
         {saveSuccess && (
           <div className="mt-4 p-4 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs font-semibold flex items-center gap-2 shadow-sm">
             <CheckCircle2 className="w-4 h-4 text-emerald-600" />
-            Kredensial dan pengaturan berhasil disimpan ke database D1!
+            Kredensial dan pengaturan berhasil disimpan ke sistem!
           </div>
         )}
       </section>
@@ -256,7 +256,7 @@ export function SystemSettingsView() {
             className="w-full sm:w-auto min-h-[48px] px-6 py-3 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-bold text-xs flex items-center justify-center gap-2 shadow-sm disabled:opacity-50 active:scale-95 transition-all"
           >
             {saving ? <Loader2 className="w-4 h-4 animate-spin" /> : <Save className="w-4 h-4" />}
-            Simpan Konfigurasi ke D1
+            Simpan Konfigurasi
           </button>
         </div>
       </form>
