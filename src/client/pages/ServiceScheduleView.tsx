@@ -10,8 +10,13 @@ import {
   Building2,
   Calendar,
   Send,
-  Loader2
+  Loader2,
+  FileText
 } from "lucide-react";
+import {
+  PrintableVisitSummaryModal,
+  type VisitSummaryData,
+} from "../components/PrintableVisitSummaryModal";
 
 interface ServiceOrder {
   id: string;
@@ -70,6 +75,26 @@ export function ServiceScheduleView() {
       }
     } catch (err) {
       console.error("Failed to load orders from D1:", err);
+    }
+  };
+
+  const [loadingVisitSummaryId, setLoadingVisitSummaryId] = useState<string | null>(null);
+  const [visitSummaryData, setVisitSummaryData] = useState<VisitSummaryData | null>(null);
+  const [visitSummaryOpen, setVisitSummaryOpen] = useState(false);
+
+  const handleOpenVisitSummary = async (orderId: string) => {
+    setLoadingVisitSummaryId(orderId);
+    try {
+      const res = await fetch(`/api/orders/${orderId}/visit-summary`);
+      if (res.ok) {
+        const data = (await res.json()) as VisitSummaryData;
+        setVisitSummaryData(data);
+        setVisitSummaryOpen(true);
+      }
+    } catch (err) {
+      console.error("Failed to load visit summary:", err);
+    } finally {
+      setLoadingVisitSummaryId(null);
     }
   };
 
@@ -245,9 +270,19 @@ export function ServiceScheduleView() {
                   </span>
                 )}
                 {order.status === "COMPLETED" && (
-                  <span className="text-xs text-emerald-600 font-semibold py-2">
-                    Servis selesai tervalidasi
-                  </span>
+                  <button
+                    type="button"
+                    onClick={() => handleOpenVisitSummary(order.id)}
+                    disabled={loadingVisitSummaryId === order.id}
+                    className="w-full sm:w-auto min-h-[48px] px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs flex items-center justify-center gap-2 transition-all shadow-sm active:scale-95 disabled:opacity-60"
+                  >
+                    {loadingVisitSummaryId === order.id ? (
+                      <Loader2 className="w-4 h-4 animate-spin" />
+                    ) : (
+                      <FileText className="w-4 h-4" />
+                    )}
+                    Laporan Visit
+                  </button>
                 )}
               </div>
             </div>
@@ -309,6 +344,11 @@ export function ServiceScheduleView() {
           </div>
         </div>
       )}
+      <PrintableVisitSummaryModal
+        open={visitSummaryOpen}
+        onClose={() => setVisitSummaryOpen(false)}
+        data={visitSummaryData}
+      />
     </div>
   );
 }

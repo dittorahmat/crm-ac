@@ -156,6 +156,19 @@ export const serviceEvidences = sqliteTable("service_evidences", {
   createdAt: integer("created_at", { mode: "timestamp" }).notNull(),
 });
 
+export const serviceWorksheets = sqliteTable("service_worksheets", {
+  id: text("id").primaryKey(),
+  serviceOrderId: text("service_order_id").notNull().references(() => serviceOrders.id, { onDelete: "cascade" }),
+  acUnitId: text("ac_unit_id").notNull().references(() => acUnits.id, { onDelete: "cascade" }),
+  worksheetType: text("worksheet_type").notNull(), // e.g. "ac_split_scope"
+  dataJson: text("data_json").notNull(), // JSON payload for modular worksheet items/fields
+  completedCount: integer("completed_count").notNull().default(0),
+  totalCount: integer("total_count").notNull().default(0),
+  updatedBy: text("updated_by").references(() => users.id, { onDelete: "set null" }),
+  createdAt: integer("created_at", { mode: "timestamp" }).notNull(),
+  updatedAt: integer("updated_at", { mode: "timestamp" }).notNull(),
+});
+
 // ==========================================
 // 4. Invoices & Billing
 // ==========================================

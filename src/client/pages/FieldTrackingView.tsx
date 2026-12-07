@@ -13,8 +13,22 @@ import {
   Star,
   Loader2,
   Maximize2,
-  X
+  X,
+  History
 } from "lucide-react";
+import { AcSplitScopeChecklist } from "../components/AcSplitScopeChecklist";
+import { LogSheet1PhaseForm } from "../components/LogSheet1PhaseForm";
+import { ServiceReportForm } from "../components/ServiceReportForm";
+import { PrintableServiceReportModal } from "../components/PrintableServiceReportModal";
+import {
+  UnitAuditTrailTimeline,
+  type AuditHistoryEntry,
+  type AuditWorksheetEntry,
+} from "../components/UnitAuditTrailTimeline";
+import {
+  createDefaultServiceReportData,
+  type ServiceReportData,
+} from "../../shared/serviceReport";
 
 interface FieldTrackingViewProps {
   initialUnitTag?: string;
@@ -97,10 +111,15 @@ function getCanvasCoordinates(
 }
 
 export function FieldTrackingView({ initialUnitTag }: FieldTrackingViewProps = {}) {
+  const [viewMode, setViewMode] = useState<"service" | "audit_trail">("service");
   const [step, setStep] = useState<"inspect" | "measure" | "signature" | "done">("inspect");
   const [activeUnitTag, setActiveUnitTag] = useState(initialUnitTag || "AC-MSF-SRV-01");
+  const [auditWorksheets, setAuditWorksheets] = useState<AuditWorksheetEntry[]>([]);
+  const [auditHistory, setAuditHistory] = useState<AuditHistoryEntry[]>([]);
+  const [auditLoading, setAuditLoading] = useState(false);
   const [serviceItemId, setServiceItemId] = useState<string>("item_demo_1");
   const [serviceOrderId, setServiceOrderId] = useState<string>("so_1");
+  const [acUnitId, setAcUnitId] = useState<string>("");
 
   // Keep activeUnitTag in sync if prop changes
   useEffect(() => {
@@ -108,6 +127,35 @@ export function FieldTrackingView({ initialUnitTag }: FieldTrackingViewProps = {
       setActiveUnitTag(initialUnitTag);
     }
   }, [initialUnitTag]);
+
+  // Fetch unit audit trail (worksheets + service history) for activeUnitTag
+  useEffect(() => {
+    let cancelled = false;
+    async function fetchAuditTrail() {
+      if (!activeUnitTag) return;
+      setAuditLoading(true);
+      try {
+        const res = await fetch(`/api/ac-units/tag/${encodeURIComponent(activeUnitTag)}`);
+        if (!res.ok) return;
+        const data = (await res.json()) as {
+          worksheets?: AuditWorksheetEntry[];
+          history?: AuditHistoryEntry[];
+        };
+        if (!cancelled) {
+          setAuditWorksheets(Array.isArray(data.worksheets) ? data.worksheets : []);
+          setAuditHistory(Array.isArray(data.history) ? data.history : []);
+        }
+      } catch (err) {
+        console.error("Failed to fetch unit audit trail:", err);
+      } finally {
+        if (!cancelled) setAuditLoading(false);
+      }
+    }
+    fetchAuditTrail();
+    return () => {
+      cancelled = true;
+    };
+  }, [activeUnitTag]);
 
   // Measurements
   const [beforePsi, setBeforePsi] = useState("65");
@@ -128,6 +176,10 @@ export function FieldTrackingView({ initialUnitTag }: FieldTrackingViewProps = {
   const [signed, setSigned] = useState(false);
   const [submittingFinal, setSubmittingFinal] = useState(false);
   const [showFullSignatureModal, setShowFullSignatureModal] = useState(false);
+  const [serviceReport, setServiceReport] = useState<ServiceReportData>(
+    createDefaultServiceReportData
+  );
+  const [showPrintReportModal, setShowPrintReportModal] = useState(false);
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const modalCanvasRef = useRef<HTMLCanvasElement | null>(null);
   const isDrawingRef = useRef(false);
@@ -154,9 +206,16 @@ export function FieldTrackingView({ initialUnitTag }: FieldTrackingViewProps = {
             if (itemsRes.ok) {
               const items = (await itemsRes.json()) as any[];
               if (Array.isArray(items) && items.length > 0) {
-                setServiceItemId(items[0].serviceItem.id);
-                if (items[0].acUnit?.assetTag) {
-                  setActiveUnitTag(items[0].acUnit.assetTag);
+                const matchedItem =
+                  (initialUnitTag &&
+                    items.find((i: any) => i.acUnit?.assetTag === initialUnitTag)) ||
+                  items[0];
+                setServiceItemId(matchedItem.serviceItem.id);
+                if (matchedItem.acUnit?.id) {
+                  setAcUnitId(matchedItem.acUnit.id);
+                }
+                if (matchedItem.acUnit?.assetTag) {
+                  setActiveUnitTag(matchedItem.acUnit.assetTag);
                 }
               }
             }
@@ -281,6 +340,17 @@ export function FieldTrackingView({ initialUnitTag }: FieldTrackingViewProps = {
         return;
       }
       const signatureDataUrl = canvas.toDataURL("image/png");
+      const payloadReport: ServiceReportData = {
+        ...serviceReport,
+        signatures: {
+          ...serviceReport.signatures,
+          customer: {
+            name: signerName,
+            signatureDataUrl,
+          },
+        },
+      };
+      setServiceReport(payloadReport);
 
       const res = await fetch(`/api/orders/${serviceOrderId}/complete`, {
         method: "POST",
@@ -288,8 +358,10 @@ export function FieldTrackingView({ initialUnitTag }: FieldTrackingViewProps = {
         body: JSON.stringify({
           signatureDataUrl,
           signerName,
-          rating: 5,
-          feedback: "Pekerjaan rapi dan tepat waktu.",
+          rating: payloadReport.evaluationScore,
+          feedback:
+            payloadReport.improvementFeedback || "Pekerjaan rapi dan tepat waktu.",
+          serviceReport: payloadReport,
         }),
       });
 
@@ -334,8 +406,36 @@ export function FieldTrackingView({ initialUnitTag }: FieldTrackingViewProps = {
           </div>
         </div>
 
-        {/* Steps Breadcrumbs (Responsive Mobile Pills) */}
-        <div className="grid grid-cols-4 gap-1.5 sm:gap-2 mt-6 pt-4 border-t border-slate-200 text-center">
+        {/* Top-level Mode Switcher: Pengerjaan Servis vs Riwayat & Audit Trail */}
+        <div className="flex items-center gap-2 mt-4 pt-4 border-t border-slate-200 overflow-x-auto">
+          <button
+            type="button"
+            onClick={() => setViewMode("service")}
+            className={`min-h-[48px] px-4 py-2 rounded-xl text-xs sm:text-sm font-bold transition-colors whitespace-nowrap shrink-0 ${
+              viewMode === "service"
+                ? "bg-blue-600 text-white shadow-sm"
+                : "bg-slate-50 text-slate-600 border border-slate-200 hover:bg-slate-100"
+            }`}
+          >
+            Pengerjaan Servis
+          </button>
+          <button
+            type="button"
+            onClick={() => setViewMode("audit_trail")}
+            className={`min-h-[48px] px-4 py-2 rounded-xl text-xs sm:text-sm font-bold transition-colors inline-flex items-center gap-2 whitespace-nowrap shrink-0 ${
+              viewMode === "audit_trail"
+                ? "bg-blue-600 text-white shadow-sm"
+                : "bg-slate-50 text-slate-600 border border-slate-200 hover:bg-slate-100"
+            }`}
+          >
+            <History className="w-4 h-4" />
+            <span>Riwayat & Audit Trail</span>
+          </button>
+        </div>
+
+        {viewMode === "service" && (
+        /* Steps Breadcrumbs (Responsive Mobile Pills) */
+        <div className="grid grid-cols-4 gap-1.5 sm:gap-2 mt-4 pt-4 border-t border-slate-200 text-center">
           <button
             onClick={() => setStep("inspect")}
             className={`min-h-[48px] py-2 px-1 rounded-xl text-[11px] sm:text-xs font-medium border transition-all flex flex-col sm:flex-row items-center justify-center gap-0.5 sm:gap-1.5 ${
@@ -381,7 +481,19 @@ export function FieldTrackingView({ initialUnitTag }: FieldTrackingViewProps = {
             <span className="truncate">Selesai</span>
           </button>
         </div>
+        )}
       </section>
+
+      {viewMode === "audit_trail" ? (
+        <section className="space-y-4">
+          <UnitAuditTrailTimeline
+            worksheets={auditWorksheets}
+            history={auditHistory}
+            loading={auditLoading}
+          />
+        </section>
+      ) : (
+        <>
 
       {/* Step 1: Photos Evidence */}
       {step === "inspect" && (
@@ -465,6 +577,14 @@ export function FieldTrackingView({ initialUnitTag }: FieldTrackingViewProps = {
               )}
             </div>
           </div>
+
+          {acUnitId && (
+            <AcSplitScopeChecklist
+              serviceOrderId={serviceOrderId}
+              acUnitId={acUnitId}
+              acUnitTag={activeUnitTag}
+            />
+          )}
 
           <div className="flex justify-end pt-2">
             <button
@@ -565,6 +685,14 @@ export function FieldTrackingView({ initialUnitTag }: FieldTrackingViewProps = {
               />
             </div>
           </div>
+
+          {acUnitId && (
+            <LogSheet1PhaseForm
+              serviceOrderId={serviceOrderId}
+              acUnitId={acUnitId}
+              acUnitTag={activeUnitTag}
+            />
+          )}
 
           <div className="flex flex-col sm:flex-row justify-between items-center gap-3 pt-2">
             <button
@@ -729,6 +857,8 @@ export function FieldTrackingView({ initialUnitTag }: FieldTrackingViewProps = {
             </div>
           )}
 
+          <ServiceReportForm value={serviceReport} onChange={setServiceReport} />
+
           <div className="flex flex-col sm:flex-row justify-between items-center gap-3 pt-2">
             <button
               onClick={() => setStep("measure")}
@@ -761,7 +891,14 @@ export function FieldTrackingView({ initialUnitTag }: FieldTrackingViewProps = {
             </p>
           </div>
 
-          <div className="pt-4 flex items-center justify-center">
+          <div className="pt-4 flex flex-col sm:flex-row items-center justify-center gap-3">
+            <button
+              type="button"
+              onClick={() => setShowPrintReportModal(true)}
+              className="w-full sm:w-auto min-h-[48px] px-6 py-2.5 rounded-xl border border-blue-200 bg-blue-50 hover:bg-blue-100 text-xs font-bold text-blue-700 transition-all flex items-center justify-center"
+            >
+              Cetak Service Report
+            </button>
             <button
               onClick={() => setStep("inspect")}
               className="w-full sm:w-auto min-h-[48px] px-6 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-xs font-bold text-white shadow-sm active:scale-95 transition-all flex items-center justify-center"
@@ -769,7 +906,18 @@ export function FieldTrackingView({ initialUnitTag }: FieldTrackingViewProps = {
               Lihat Detail Rekap
             </button>
           </div>
+          <PrintableServiceReportModal
+            open={showPrintReportModal}
+            onClose={() => setShowPrintReportModal(false)}
+            orderNumber={serviceOrderId}
+            customerName={signerName || "Customer"}
+            locationName="Lokasi Servis"
+            completedDate={new Date().toLocaleDateString("id-ID")}
+            report={serviceReport}
+          />
         </div>
+      )}
+        </>
       )}
     </div>
   );
