@@ -195,7 +195,7 @@ export function BarcodeScanModal({ isOpen, onClose, onSelectTag, userRole = "adm
                 Scan Barcode / QR AC
               </h3>
               <p className="text-[11px] sm:text-xs text-slate-500 line-clamp-1">
-                Kamera Tom & Jerry atau database D1
+                Kamera Label QR Code atau database D1
               </p>
             </div>
           </div>
