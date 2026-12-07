@@ -1,5 +1,5 @@
 import { Hono } from "hono";
-import { eq } from "drizzle-orm";
+import { desc, eq } from "drizzle-orm";
 import * as schema from "../db/schema";
 import { z } from "zod";
 import { requireRole } from "../middleware/auth";
@@ -167,12 +167,49 @@ assetsRouter.get("/ac-units/tag/:tag", async (c) => {
     evidences = evidences.filter((ev: any) => itemIds.includes(ev.serviceItemId));
   }
 
+  // Get worksheet audit trail for this unit
+  const worksheetRows = await db
+    .select({
+      worksheet: schema.serviceWorksheets,
+      order: schema.serviceOrders,
+      tech: schema.users,
+    })
+    .from(schema.serviceWorksheets)
+    .leftJoin(schema.serviceOrders, eq(schema.serviceWorksheets.serviceOrderId, schema.serviceOrders.id))
+    .leftJoin(schema.users, eq(schema.serviceWorksheets.updatedBy, schema.users.id))
+    .where(eq(schema.serviceWorksheets.acUnitId, row.unit.id))
+    .orderBy(desc(schema.serviceWorksheets.updatedAt))
+    .all();
+
+  const worksheets = worksheetRows.map((w: any) => {
+    let parsedData: Record<string, unknown> = {};
+    try {
+      parsedData = JSON.parse(w.worksheet.dataJson || "{}");
+    } catch {
+      parsedData = {};
+    }
+    return {
+      id: w.worksheet.id,
+      serviceOrderId: w.worksheet.serviceOrderId,
+      orderNumber: w.order?.orderNumber || null,
+      acUnitId: w.worksheet.acUnitId,
+      worksheetType: w.worksheet.worksheetType,
+      completedCount: w.worksheet.completedCount,
+      totalCount: w.worksheet.totalCount,
+      data: parsedData,
+      technicianName: w.tech?.name || "Teknisi",
+      createdAt: w.worksheet.createdAt,
+      updatedAt: w.worksheet.updatedAt,
+    };
+  });
+
   return c.json({
     ...row,
     history: history.map((h: any) => ({
       ...h,
       evidences: evidences.filter((ev: any) => ev.serviceItemId === h.item.id),
     })),
+    worksheets,
   });
 });
 assetsRouter.get("/zones", async (c) => {

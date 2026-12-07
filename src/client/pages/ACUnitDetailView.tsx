@@ -17,6 +17,7 @@ import {
   Sparkles,
   Layers
 } from "lucide-react";
+import { UnitAuditTrailTimeline } from "../components/UnitAuditTrailTimeline";
 
 export interface ACUnitDetailProps {
   assetTag: string;
@@ -29,6 +30,7 @@ export function ACUnitDetailView({ assetTag, onBack }: ACUnitDetailProps) {
   const [liveData, setLiveData] = useState<any>(null);
   const [loading, setLoading] = useState(true);
   const [notFound, setNotFound] = useState(false);
+  const [activeTab, setActiveTab] = useState<"passport" | "audit_trail">("passport");
 
   useEffect(() => {
     async function fetchUnit() {
@@ -212,6 +214,44 @@ export function ACUnitDetailView({ assetTag, onBack }: ACUnitDetailProps) {
           <span className="truncate">KoolSync Verified Digital Passport</span>
         </span>
       </div>
+
+      {/* Tab Switcher */}
+      <div className="flex items-center gap-2 border-b border-slate-200 pb-3 overflow-x-auto">
+        <button
+          type="button"
+          onClick={() => setActiveTab("passport")}
+          className={`min-h-[48px] px-4 py-2 rounded-xl text-xs sm:text-sm font-bold transition-colors whitespace-nowrap shrink-0 ${
+            activeTab === "passport"
+              ? "bg-blue-600 text-white shadow-sm"
+              : "bg-white text-slate-600 border border-slate-200 hover:bg-slate-50"
+          }`}
+        >
+          Paspor Unit
+        </button>
+        <button
+          type="button"
+          onClick={() => setActiveTab("audit_trail")}
+          className={`min-h-[48px] px-4 py-2 rounded-xl text-xs sm:text-sm font-bold transition-colors inline-flex items-center gap-2 whitespace-nowrap shrink-0 ${
+            activeTab === "audit_trail"
+              ? "bg-blue-600 text-white shadow-sm"
+              : "bg-white text-slate-600 border border-slate-200 hover:bg-slate-50"
+          }`}
+        >
+          <History className="w-4 h-4" />
+          <span>Riwayat & Audit Trail</span>
+        </button>
+      </div>
+
+      {activeTab === "audit_trail" ? (
+        <section className="space-y-4">
+          <UnitAuditTrailTimeline
+            worksheets={liveData?.worksheets}
+            history={liveData?.history}
+            loading={loading}
+          />
+        </section>
+      ) : (
+        <>
 
       {/* Main Asset Header Passport */}
       <section className="bg-white border border-slate-200 rounded-3xl p-6 sm:p-10 shadow-sm relative overflow-hidden">
@@ -452,6 +492,8 @@ export function ACUnitDetailView({ assetTag, onBack }: ACUnitDetailProps) {
           ))}
         </div>
       </section>
+        </>
+      )}
     </div>
   );
 }
