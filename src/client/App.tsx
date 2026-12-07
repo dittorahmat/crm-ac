@@ -94,7 +94,7 @@ export function App() {
   const allNavItems = [
     { id: "dashboard", label: "Dashboard Metrik", icon: BarChart3, roles: ["admin"] },
     { id: "customers", label: "Aset & Customer B2B", icon: Building2, roles: ["admin"] },
-    { id: "tags", label: "Cetak Label Tom & Jerry", icon: QrCode, roles: ["admin"] },
+    { id: "tags", label: "Cetak Label QR Code", icon: QrCode, roles: ["admin"] },
     { id: "schedules", label: "Penjadwalan Teknisi", icon: CalendarClock, roles: ["admin", "technician"] },
     { id: "service_flow", label: "Tracking Lapangan (Real-time)", icon: ClipboardCheck, roles: ["admin", "technician"] },
     { id: "invoices", label: "Faktur & Tagihan PDF", icon: FileText, roles: ["admin"] },
