@@ -37,7 +37,7 @@ export function App() {
     "dashboard" | "customers" | "tags" | "schedules" | "service_flow" | "invoices" | "reminders" | "unit_detail" | "settings"
   >("dashboard");
   const [inspectingTag, setInspectingTag] = useState<string>("AC-MSF-SRV-01");
-  const [user, setUser] = useState<{ name: string; email: string; role: string } | null>(null);
+  const [user, setUser] = useState<{ name: string; email: string; role: "admin" | "technician" } | null>(null);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [showScanModal, setShowScanModal] = useState(false);
 
@@ -102,7 +102,7 @@ export function App() {
     { id: "settings", label: "Pengaturan Gateway", icon: Settings, roles: ["admin"] },
   ] as const;
 
-  const currentRole = user.role === "technician" ? "technician" : "admin";
+  const currentRole: "admin" | "technician" = user.role;
   const navItems = allNavItems.filter((item) => (item.roles as readonly string[]).includes(currentRole));
 
   return (
