@@ -1,7 +1,7 @@
 import { Hono } from "hono";
 import { and, eq } from "drizzle-orm";
 import * as schema from "../db/schema";
-import { requireAuth } from "../middleware/auth";
+import { requireAuth, requireRole } from "../middleware/auth";
 import type { ServiceReportData } from "../../shared/serviceReport";
 import { getSystemSettings } from "../services/config";
 
@@ -280,5 +280,136 @@ evidenceRouter.get("/orders/:id/service-report", async (c) => {
     serviceReport: worksheet
       ? (JSON.parse(worksheet.dataJson) as ServiceReportData)
       : null,
+  });
+});
+
+// Fetch Official Visit Summary Report (Laporan Pekerjaan Visit) for Admin
+evidenceRouter.get("/orders/:id/visit-summary", requireRole(["admin"]), async (c) => {
+  const db = c.get("db");
+  const id = c.req.param("id");
+
+  const order = await db
+    .select()
+    .from(schema.serviceOrders)
+    .where(eq(schema.serviceOrders.id, id))
+    .get();
+
+  if (!order) {
+    return c.json({ error: "ServiceOrder not found" }, 404);
+  }
+
+  const customer = await db
+    .select()
+    .from(schema.customers)
+    .where(eq(schema.customers.id, order.customerId))
+    .get();
+
+  const location = await db
+    .select()
+    .from(schema.locations)
+    .where(eq(schema.locations.id, order.locationId))
+    .get();
+
+  const unitRows = await db
+    .select({
+      unit: schema.acUnits,
+      zone: schema.zones,
+    })
+    .from(schema.acUnits)
+    .leftJoin(schema.zones, eq(schema.acUnits.zoneId, schema.zones.id))
+    .where(eq(schema.acUnits.locationId, order.locationId))
+    .all();
+
+  const zoneMap = new Map<
+    string,
+    {
+      zoneId: string;
+      zoneName: string;
+      floor: string | null;
+      units: Array<{
+        id: string;
+        assetTag: string;
+        brand: string;
+        model: string;
+        capacityBtu: number | null;
+        acType: string;
+        status: string;
+      }>;
+    }
+  >();
+
+  for (const row of unitRows) {
+    const zoneId = row.zone?.id ?? "unassigned";
+    const zoneName = row.zone?.name ?? "Zona Umum";
+    const floor = row.zone?.floor ?? null;
+    if (!zoneMap.has(zoneId)) {
+      zoneMap.set(zoneId, { zoneId, zoneName, floor, units: [] });
+    }
+    zoneMap.get(zoneId)!.units.push({
+      id: row.unit.id,
+      assetTag: row.unit.assetTag,
+      brand: row.unit.brand,
+      model: row.unit.model,
+      capacityBtu: row.unit.capacityBtu ?? null,
+      acType: row.unit.acType,
+      status: row.unit.status,
+    });
+  }
+
+  const worksheets = await db
+    .select()
+    .from(schema.serviceWorksheets)
+    .where(eq(schema.serviceWorksheets.serviceOrderId, id))
+    .all();
+
+  const serviceReportRow = worksheets.find(
+    (w: any) => w.worksheetType === "service_report"
+  );
+  const scopeRows = worksheets.filter(
+    (w: any) => w.worksheetType === "ac_split_scope"
+  );
+
+  const evidences = await db
+    .select({
+      id: schema.serviceEvidences.id,
+      acUnitId: schema.serviceItems.acUnitId,
+      evidenceType: schema.serviceEvidences.evidenceType,
+      photoUrl: schema.serviceEvidences.photoUrl,
+      createdAt: schema.serviceEvidences.createdAt,
+    })
+    .from(schema.serviceEvidences)
+    .innerJoin(
+      schema.serviceItems,
+      eq(schema.serviceEvidences.serviceItemId, schema.serviceItems.id)
+    )
+    .where(eq(schema.serviceItems.serviceOrderId, id))
+    .all();
+
+  const settings = await getSystemSettings(db, c.env as Record<string, any>);
+  const companyName =
+    (settings as unknown as Record<string, string | undefined>).companyName ||
+    "HVAC Field Service";
+
+  return c.json({
+    order,
+    customer,
+    location,
+    companyName,
+    unitsByZone: Array.from(zoneMap.values()),
+    serviceReport: serviceReportRow
+      ? (JSON.parse(serviceReportRow.dataJson) as ServiceReportData)
+      : null,
+    scopeChecklists: scopeRows.map((w: any) => ({
+      id: w.id,
+      acUnitId: w.acUnitId,
+      data: JSON.parse(w.dataJson),
+    })),
+    evidences: evidences.map((ev: any) => ({
+      id: ev.id,
+      acUnitId: ev.acUnitId,
+      evidenceType: ev.evidenceType,
+      photoUrl: ev.photoUrl,
+      createdAt: ev.createdAt,
+    })),
   });
 });
