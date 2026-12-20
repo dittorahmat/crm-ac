@@ -1,3 +1,4 @@
+import { apiGet, isApiError, apiErrorMessage, sendReminder } from "../lib/api";
 import React, { useState, useEffect } from "react";
 import { Bell, Send, CheckCircle2, AlertTriangle, ShieldCheck, Clock, Settings, MessageSquare, Loader2 } from "lucide-react";
 
@@ -22,9 +23,8 @@ export function WhatsAppReminderView() {
 
   const fetchReminders = async () => {
     try {
-      const res = await fetch("/api/reminders");
-      if (res.ok) {
-        const list = (await res.json()) as ReminderItem[];
+      const list = await apiGet<ReminderItem[]>("reminders");
+      {
         if (list.length > 0) {
           setReminders(list);
         } else {
@@ -59,22 +59,17 @@ export function WhatsAppReminderView() {
   const handleManualSend = async (id: string) => {
     setSendingId(id);
     try {
-      const res = await fetch(`/api/reminders/${id}/send`, {
-        method: "POST",
-      });
-      const data = (await res.json()) as any;
-      if (res.ok && data.success) {
+      const data = await sendReminder(id);
+      {
         setReminders((prev) =>
           prev.map((r) =>
             r.id === id ? { ...r, lastSentStatus: "SENT", providerUsed: data.provider } : r
           )
         );
-      } else {
-        alert(data.error || "Gagal mengirim pengingat WhatsApp. Pastikan token Meta atau Fonnte sudah diatur di Pengaturan Gateway.");
       }
     } catch (err) {
       console.error("Failed to send WhatsApp reminder:", err);
-      alert("Terjadi kesalahan jaringan.");
+      alert(isApiError(err) ? apiErrorMessage(err, "Gagal mengirim pengingat WhatsApp. Pastikan token Meta atau Fonnte sudah diatur di Pengaturan Gateway.") : "Terjadi kesalahan jaringan.");
     } finally {
       setSendingId(null);
     }

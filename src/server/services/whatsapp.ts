@@ -16,6 +16,11 @@ export interface WhatsAppGateway {
   send(payload: SendWhatsAppParams): Promise<{ success: boolean; provider: string; error?: string }>;
 }
 
+// Single shared message template (ADR-0002) — gateways must not diverge.
+export function buildWhatsAppMessage(payload: SendWhatsAppParams): string {
+  return `[KoolSync Service AC]\nHalo ${payload.customerName},\nJadwal perawatan rutin ${payload.params.unitCount || 1} unit AC di ${payload.params.locationName || "kantor Anda"} jatuh tempo pada ${payload.params.dueDate}.\n\nSilakan konfirmasi jadwal teknisi di: ${payload.params.portalLink}`;
+}
+
 // 1. Official Meta Cloud API
 export class MetaWhatsAppGateway implements WhatsAppGateway {
   constructor(private token?: string, private phoneNumberId?: string) {}
@@ -39,7 +44,7 @@ export class MetaWhatsAppGateway implements WhatsAppGateway {
             to: payload.toPhone,
             type: "text",
             text: {
-              body: `[KoolSync Service AC]\nHalo ${payload.customerName},\nJadwal perawatan rutin ${payload.params.unitCount || 1} unit AC di ${payload.params.locationName || "kantor Anda"} jatuh tempo pada ${payload.params.dueDate}.\n\nSilakan konfirmasi jadwal teknisi di: ${payload.params.portalLink}`,
+              body: buildWhatsAppMessage(payload),
             },
           }),
         }
@@ -62,7 +67,7 @@ export class FonnteWhatsAppGateway implements WhatsAppGateway {
     }
 
     try {
-      const message = `*KoolSync AC Maintenance*\nHalo ${payload.customerName},\nJadwal servis berkala untuk *${payload.params.unitCount || 1} unit AC* di *${payload.params.locationName}* jatuh tempo pada *${payload.params.dueDate}*.\n\nKonfirmasi kunjungan teknisi melalui tautan portal:\n${payload.params.portalLink}`;
+      const message = buildWhatsAppMessage(payload);
 
       const resp = await fetch("https://api.fonnte.com/send", {
         method: "POST",

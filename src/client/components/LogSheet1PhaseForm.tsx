@@ -1,3 +1,4 @@
+import { apiGet, apiPut, worksheetPath } from "../lib/api";
 import { useEffect, useState } from "react";
 import { ClipboardList, Loader2, Save } from "lucide-react";
 import {
@@ -42,13 +43,8 @@ export function LogSheet1PhaseForm({
       setLoading(true);
       setSaveMessage(null);
       try {
-        const res = await fetch(
-          `/api/orders/${encodeURIComponent(serviceOrderId)}/ac-units/${encodeURIComponent(acUnitId)}/worksheets/log_sheet_1phase`
-        );
-        if (res.ok && !cancelled) {
-          const json = (await res.json()) as {
-            worksheet: { data?: Partial<LogSheet1PhaseData> } | null;
-          };
+        const json = await apiGet<{ worksheet: { data?: Partial<LogSheet1PhaseData> } | null }>(worksheetPath(serviceOrderId, acUnitId, "log_sheet_1phase"));
+        if (!cancelled) {
           if (json.worksheet?.data) {
             setForm(
               createDefaultLogSheet1PhaseData({
@@ -92,19 +88,8 @@ export function LogSheet1PhaseForm({
     setSaving(true);
     setSaveMessage(null);
     try {
-      const res = await fetch(
-        `/api/orders/${encodeURIComponent(serviceOrderId)}/ac-units/${encodeURIComponent(acUnitId)}/worksheets/log_sheet_1phase`,
-        {
-          method: "PUT",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ data: form }),
-        }
-      );
-      if (res.ok) {
-        setSaveMessage("Log Sheet tersimpan");
-      } else {
-        setSaveMessage("Gagal menyimpan Log Sheet");
-      }
+      await apiPut(worksheetPath(serviceOrderId, acUnitId, "log_sheet_1phase"), { data: form });
+      setSaveMessage("Log Sheet tersimpan");
     } catch {
       setSaveMessage("Gagal menyimpan Log Sheet");
     } finally {

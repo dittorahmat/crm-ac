@@ -1,3 +1,4 @@
+import { apiGet, apiPut, worksheetPath } from "../lib/api";
 import { useEffect, useState } from "react";
 import { CheckCircle2, Circle, ClipboardCheck, Loader2 } from "lucide-react";
 import {
@@ -31,13 +32,8 @@ export function AcSplitScopeChecklist({
     async function loadWorksheet() {
       setLoading(true);
       try {
-        const res = await fetch(
-          `/api/orders/${encodeURIComponent(serviceOrderId)}/ac-units/${encodeURIComponent(acUnitId)}/worksheets/ac_split_scope`
-        );
-        if (res.ok && !cancelled) {
-          const json = (await res.json()) as {
-            worksheet: { data?: AcSplitScopeState } | null;
-          };
+        const json = await apiGet<{ worksheet: { data?: AcSplitScopeState } | null }>(worksheetPath(serviceOrderId, acUnitId, "ac_split_scope"));
+        if (!cancelled) {
           if (json.worksheet?.data) {
             setChecklist({
               ...createDefaultAcSplitScopeState(),
@@ -77,19 +73,8 @@ export function AcSplitScopeChecklist({
     setSaving(true);
     setSaveMessage(null);
     try {
-      const res = await fetch(
-        `/api/orders/${encodeURIComponent(serviceOrderId)}/ac-units/${encodeURIComponent(acUnitId)}/worksheets/ac_split_scope`,
-        {
-          method: "PUT",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ data: nextState }),
-        }
-      );
-      if (res.ok) {
-        setSaveMessage("Tersimpan");
-      } else {
-        setSaveMessage("Gagal menyimpan");
-      }
+      await apiPut(worksheetPath(serviceOrderId, acUnitId, "ac_split_scope"), { data: nextState });
+      setSaveMessage("Tersimpan");
     } catch {
       setSaveMessage("Gagal menyimpan");
     } finally {

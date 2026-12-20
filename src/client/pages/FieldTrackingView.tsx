@@ -1,4 +1,6 @@
 import React, { useState, useRef, useEffect } from "react";
+import { apiGet, apiUpload, getAcUnitByTagPath, getOrderItems } from "../lib/api";
+import { saveMeasurements as saveMeasurementsViaSeam, completeServiceOrder } from "../lib/fieldExecution";
 import { 
   Camera, 
   CheckCircle2, 
@@ -135,12 +137,10 @@ export function FieldTrackingView({ initialUnitTag }: FieldTrackingViewProps = {
       if (!activeUnitTag) return;
       setAuditLoading(true);
       try {
-        const res = await fetch(`/api/ac-units/tag/${encodeURIComponent(activeUnitTag)}`);
-        if (!res.ok) return;
-        const data = (await res.json()) as {
+        const data = await apiGet<{
           worksheets?: AuditWorksheetEntry[];
           history?: AuditHistoryEntry[];
-        };
+        }>(getAcUnitByTagPath(activeUnitTag));
         if (!cancelled) {
           setAuditWorksheets(Array.isArray(data.worksheets) ? data.worksheets : []);
           setAuditHistory(Array.isArray(data.history) ? data.history : []);
@@ -188,9 +188,9 @@ export function FieldTrackingView({ initialUnitTag }: FieldTrackingViewProps = {
   useEffect(() => {
     async function loadActiveOrder() {
       try {
-        const res = await fetch("/api/orders");
-        if (res.ok) {
-          const list = (await res.json()) as any[];
+        const listOrNull = await apiGet<any[]>("orders").catch(() => null);
+        if (listOrNull) {
+          const list = listOrNull;
           const inProgressOrDispatched = list.find(
             (item: any) => item.order.status === "DISPATCHED" || item.order.status === "IN_PROGRESS"
           );
@@ -202,9 +202,8 @@ export function FieldTrackingView({ initialUnitTag }: FieldTrackingViewProps = {
             }
 
             // Fetch actual service item for this order
-            const itemsRes = await fetch(`/api/orders/${targetOrder.order.id}/items`);
-            if (itemsRes.ok) {
-              const items = (await itemsRes.json()) as any[];
+            const items = await getOrderItems<any[]>(targetOrder.order.id).catch(() => [] as any[]);
+            {
               if (Array.isArray(items) && items.length > 0) {
                 const matchedItem =
                   (initialUnitTag &&
@@ -238,13 +237,8 @@ export function FieldTrackingView({ initialUnitTag }: FieldTrackingViewProps = {
       formData.append("serviceItemId", serviceItemId);
       formData.append("evidenceType", type);
 
-      const res = await fetch("/api/upload", {
-        method: "POST",
-        body: formData,
-      });
-
-      if (res.ok) {
-        const data = (await res.json()) as { photoUrl: string; key: string };
+      const data = await apiUpload<{ photoUrl: string; key: string }>("upload", formData).catch(() => null);
+      if (data) {
         if (type === "before") setBeforePhoto(data.photoUrl);
         else setAfterPhoto(data.photoUrl);
         setSyncStatus("Foto tersimpan");
@@ -307,19 +301,14 @@ export function FieldTrackingView({ initialUnitTag }: FieldTrackingViewProps = {
   const handleSaveMeasurements = async () => {
     setSyncStatus("Menyimpan parameter...");
     try {
-      await fetch(`/api/service-items/${serviceItemId}/measurements`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          beforePressurePsi: parseFloat(beforePsi) || 65,
-          afterPressurePsi: parseFloat(afterPsi) || 125,
-          beforeAmpere: parseFloat(beforeAmp) || 4.2,
-          afterAmpere: parseFloat(afterAmp) || 3.6,
-          beforeTempC: parseFloat(beforeTemp) || 25,
-          afterTempC: parseFloat(afterTemp) || 16,
-          notes: "Pembersihan evaporator tuntas, freon optimal.",
-        }),
-      });
+      await saveMeasurementsViaSeam(serviceItemId, {
+        beforePressurePsi: parseFloat(beforePsi) || 65,
+        afterPressurePsi: parseFloat(afterPsi) || 125,
+        beforeAmpere: parseFloat(beforeAmp) || 4.2,
+        afterAmpere: parseFloat(afterAmp) || 3.6,
+        beforeTempC: parseFloat(beforeTemp) || 25,
+        afterTempC: parseFloat(afterTemp) || 16,
+      }).catch((e) => { console.error("Failed to save measurements:", e); });
       setSyncStatus("Parameter tersimpan");
       setStep("signature");
     } catch (err) {
@@ -352,27 +341,12 @@ export function FieldTrackingView({ initialUnitTag }: FieldTrackingViewProps = {
       };
       setServiceReport(payloadReport);
 
-      const res = await fetch(`/api/orders/${serviceOrderId}/complete`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          signatureDataUrl,
-          signerName,
-          rating: payloadReport.evaluationScore,
-          feedback:
-            payloadReport.improvementFeedback || "Pekerjaan rapi dan tepat waktu.",
-          serviceReport: payloadReport,
-        }),
-      });
-
-      if (res.ok) {
-        setSyncStatus("Order selesai tervalidasi");
-        setStep("done");
-      } else {
-        alert("Gagal menyelesaikan order di server.");
-      }
+      await completeServiceOrder({ serviceOrderId, signatureDataUrl, signerName, serviceReport: payloadReport });
+      setSyncStatus("Order selesai tervalidasi");
+      setStep("done");
     } catch (err) {
       console.error("Failed to complete order:", err);
+      alert("Gagal menyelesaikan order di server.");
     } finally {
       setSubmittingFinal(false);
     }

@@ -1,3 +1,4 @@
+import { apiGet } from "../lib/api";
 import React, { useState, useEffect, useRef } from "react";
 import { Html5Qrcode, Html5QrcodeSupportedFormats } from "html5-qrcode";
 import { parseAssetTagFromUrl, triggerScanSuccessFeedback } from "../lib/scanner";
@@ -53,9 +54,8 @@ export function BarcodeScanModal({ isOpen, onClose, onSelectTag, userRole = "adm
     async function loadUnits() {
       setLoadingUnits(true);
       try {
-        const res = await fetch("/api/ac-units");
-        if (res.ok) {
-          const data = (await res.json()) as ACUnitSummary[];
+        const data = await apiGet<ACUnitSummary[]>("ac-units");
+        {
           if (Array.isArray(data)) {
             setUnits(data.map((u) => ({
               id: u.id,

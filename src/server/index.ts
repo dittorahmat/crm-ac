@@ -12,6 +12,8 @@ import { invoicesRouter } from "./routes/invoices";
 import { settingsRouter } from "./routes/settings";
 import { worksheetsRouter } from "./routes/worksheets";
 import { createConfiguredWhatsAppService } from "./services/config";
+import { analyticsRouter } from "./routes/analytics";
+import { dispatchDueReminders } from "./services/reminders";
 
 type Bindings = {
   DB: D1Database;
@@ -85,6 +87,7 @@ app.route("/api", evidenceRouter);
 app.route("/api", invoicesRouter);
 app.route("/api", settingsRouter);
 app.route("/api", worksheetsRouter);
+app.route("/api", analyticsRouter);
 
 // R2 Storage object server
 app.get("/api/storage/*", async (c) => {
@@ -122,51 +125,8 @@ export default {
     const db = drizzle(env.DB, { schema });
     const waService = await createConfiguredWhatsAppService(db, env);
 
-    const now = new Date();
-    // Scan ACUnits whose next service due date is within next 7 days
-    const upcomingUnits = await db
-      .select({
-        unit: schema.acUnits,
-        customer: schema.customers,
-        location: schema.locations,
-      })
-      .from(schema.acUnits)
-      .innerJoin(schema.customers, eq(schema.acUnits.customerId, schema.customers.id))
-      .innerJoin(schema.locations, eq(schema.acUnits.locationId, schema.locations.id))
-      .where(lte(schema.acUnits.nextServiceDueDate, new Date(now.getTime() + 7 * 24 * 60 * 60 * 1000)))
-      .all();
-
-    for (const item of upcomingUnits) {
-      if (!item.customer.picPhone) continue;
-
-      try {
-        const dueDateStr = item.unit.nextServiceDueDate ? new Date(item.unit.nextServiceDueDate).toLocaleDateString("id-ID") : "segera";
-        const result = await waService.dispatch({
-          toPhone: item.customer.picPhone,
-          customerName: item.customer.name,
-          messageType: "routine_reminder",
-          params: {
-            unitCount: 1,
-            locationName: item.location.name,
-            dueDate: dueDateStr,
-            portalLink: `https://crm-ac.tech1solusi.workers.dev/ac/${item.unit.assetTag}`,
-          },
-        });
-
-        // Log delivery status into D1
-        await db.insert(schema.whatsappLogs).values({
-          id: `walog_${Date.now()}_${Math.random().toString(36).substring(7)}`,
-          customerId: item.customer.id,
-          recipientPhone: item.customer.picPhone,
-          messageType: "routine_reminder",
-          provider: result.provider as any,
-          status: result.success ? "SENT" : "FAILED",
-          errorMessage: result.error || null,
-          createdAt: new Date(),
-        });
-      } catch (err: any) {
-        console.error("Failed to dispatch automated WhatsApp reminder:", err);
-      }
-    }
+    const summary = await dispatchDueReminders(db, waService);
+    console.log(`Reminder dispatch: attempted=${summary.attempted} sent=${summary.sent} failed=${summary.failed}`);
   },
 };
+

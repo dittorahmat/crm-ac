@@ -1,3 +1,4 @@
+import { apiGet } from "../lib/api";
 import React, { useState, useEffect } from "react";
 import QRCode from "qrcode";
 import { QrCode, Printer, CheckSquare, Square, Info, Layers, Sparkles } from "lucide-react";
@@ -29,9 +30,8 @@ export function BarcodePrintView() {
   useEffect(() => {
     async function loadUnits() {
       try {
-        const res = await fetch("/api/ac-units");
-        if (res.ok) {
-          const list = (await res.json()) as any[];
+        const list = await apiGet<any[]>("ac-units");
+        {
           if (Array.isArray(list)) {
             const mapped = list.map((item) => ({
               id: item.id,

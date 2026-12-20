@@ -1,3 +1,4 @@
+import { apiGet, isApiError, getVisitSummary, patchOrderStatus } from "../lib/api";
 import React, { useState, useEffect } from "react";
 import { 
   CalendarClock, 
@@ -48,9 +49,8 @@ export function ServiceScheduleView() {
 
   const fetchOrders = async () => {
     try {
-      const res = await fetch("/api/orders");
-      if (res.ok) {
-        const raw = (await res.json()) as any[];
+      {
+        const raw = await apiGet<any[]>("orders");
         const mapped: ServiceOrder[] = raw.map((item: any) => ({
           id: item.order.id,
           orderNumber: item.order.orderNumber,
@@ -85,9 +85,8 @@ export function ServiceScheduleView() {
   const handleOpenVisitSummary = async (orderId: string) => {
     setLoadingVisitSummaryId(orderId);
     try {
-      const res = await fetch(`/api/orders/${orderId}/visit-summary`);
-      if (res.ok) {
-        const data = (await res.json()) as VisitSummaryData;
+      const data = await getVisitSummary<VisitSummaryData>(orderId);
+      {
         setVisitSummaryData(data);
         setVisitSummaryOpen(true);
       }
@@ -100,9 +99,8 @@ export function ServiceScheduleView() {
 
   const fetchTechnicians = async () => {
     try {
-      const res = await fetch("/api/technicians");
-      if (res.ok) {
-        const techList = (await res.json()) as Technician[];
+      const techList = await apiGet<Technician[]>("technicians");
+      {
         setTechnicians(techList);
         if (techList.length > 0) {
           setAssignedTechId(techList[0].id);
@@ -123,24 +121,15 @@ export function ServiceScheduleView() {
 
     setSubmitting(true);
     try {
-      const res = await fetch(`/api/orders/${selectedOrderId}/status`, {
-        method: "PATCH",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          status: "DISPATCHED",
-          technicianId: assignedTechId,
-        }),
+      await patchOrderStatus(selectedOrderId, {
+        status: "DISPATCHED",
+        technicianId: assignedTechId,
       });
-
-      if (res.ok) {
-        await fetchOrders();
-        setShowDispatchModal(false);
-      } else {
-        alert("Gagal memperbarui status order ke server.");
-      }
+      await fetchOrders();
+      setShowDispatchModal(false);
     } catch (err) {
       console.error("Failed to dispatch technician:", err);
-      alert("Terjadi kesalahan jaringan.");
+      alert(isApiError(err) ? "Gagal memperbarui status order ke server." : "Terjadi kesalahan jaringan.");
     } finally {
       setSubmitting(false);
     }

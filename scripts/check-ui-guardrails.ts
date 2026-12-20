@@ -270,12 +270,62 @@ function checkHonoWildcards(serverDir: string, violations: string[]) {
   }
 }
 
+// Mechanical check 5: architecture seam discipline (docs/agents/architecture.md).
+// Deterministic patterns only — judgement stays in review, not here.
+const SEAM_TESTS = [
+  "src/client/lib/routing.test.ts",
+  "src/client/lib/api.test.ts",
+  "src/server/services/orderExecution.test.ts",
+  "src/server/services/serviceWorksheet.test.ts",
+  "src/server/services/reminders.test.ts",
+];
+function walkTs(dir: string, out: string[] = []): string[] {
+  if (!fs.existsSync(dir)) return out;
+  for (const e of fs.readdirSync(dir, { withFileTypes: true })) {
+    const f = path.join(dir, e.name);
+    if (e.isDirectory()) walkTs(f, out);
+    else if (/\.(ts|tsx)$/.test(e.name) && !e.name.endsWith(".test.ts")) out.push(f);
+  }
+  return out;
+}
+function checkSeamDiscipline(clientDir: string, serverDir: string, violations: string[]) {
+  for (const f of walkTs(clientDir)) {
+    const content = fs.readFileSync(f, "utf-8");
+    // The only fetch in src/client lives in lib/api.ts.
+    if (!f.endsWith(path.join("lib", "api.ts")) && /\bfetch\(/.test(content)) {
+      violations.push(`${f} - Raw fetch() outside lib/api.ts. Use the adapter in src/client/lib/api.ts (domain operation if one exists).`);
+    }
+    // No pasted mega-imports from the adapter.
+    const m = content.match(/import\s*\{([^}]*)\}\s*from\s*["'][^"']*lib\/api["']/);
+    if (m && m[1].split(",").filter((s) => s.trim()).length > 7) {
+      violations.push(`${f} - Adapter import has >7 symbols. Import only the symbols this file uses.`);
+    }
+  }
+  for (const f of walkTs(path.join(serverDir, "routes"))) {
+    const content = fs.readFileSync(f, "utf-8");
+    // Status vocabulary lives in services/orderExecution.ts.
+    if (/"(SCHEDULED|DISPATCHED|CHECKED_IN|IN_PROGRESS|COMPLETED|CANCELLED)"/.test(content)) {
+      violations.push(`${f} - ServiceOrder status string literal in a router. Use SERVICE_ORDER_STATUS from services/orderExecution.`);
+    }
+    // Typed worksheet payloads: no `as any` on data.
+    if (/data:\s*[^,\n]*as\s+any\b/.test(content)) {
+      violations.push(`${f} - 'data: ... as any' bypasses typed worksheet payloads. Use WorksheetDataFor<T> from services/serviceWorksheet.`);
+    }
+  }
+  for (const t of SEAM_TESTS) {
+    if (!fs.existsSync(path.resolve(process.cwd(), t))) {
+      violations.push(`${t} - Missing seam test file. Every seam module ships a bun:test file (docs/agents/architecture.md).`);
+    }
+  }
+}
+
 checkPureTypeScript(violations);
 checkLinguistHygiene(violations);
 checkMobileNavigationUniqueness(violations);
 checkHonoWildcards(path.resolve(process.cwd(), "src", "server"), violations);
 checkFrontendIntegrity(path.resolve(process.cwd(), "src", "client"), violations);
 checkServerSecurity(path.resolve(process.cwd(), "src", "server"), violations);
+checkSeamDiscipline(path.resolve(process.cwd(), "src", "client"), path.resolve(process.cwd(), "src", "server"), violations);
 
 if (violations.length > 0) {
   console.error("❌ Guardrail Check failed:\n");

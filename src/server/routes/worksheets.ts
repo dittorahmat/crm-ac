@@ -3,10 +3,8 @@ import { and, eq } from "drizzle-orm";
 import { z } from "zod";
 import * as schema from "../db/schema";
 import { requireRole } from "../middleware/auth";
-import {
-  countCompletedWorksheetItems,
-  type WorksheetType,
-} from "../../shared/worksheets";
+import { upsertServiceWorksheet, getServiceWorksheet, type WorksheetDataFor } from "../services/serviceWorksheet";
+import type { WorksheetType } from "../../shared/worksheets";
 
 export const worksheetsRouter = new Hono<{
   Bindings: {
@@ -60,17 +58,7 @@ worksheetsRouter.get(
     const acUnitId = c.req.param("acUnitId");
     const worksheetType = worksheetTypeSchema.parse(c.req.param("worksheetType"));
 
-    const existing = await db
-      .select()
-      .from(schema.serviceWorksheets)
-      .where(
-        and(
-          eq(schema.serviceWorksheets.serviceOrderId, orderId),
-          eq(schema.serviceWorksheets.acUnitId, acUnitId),
-          eq(schema.serviceWorksheets.worksheetType, worksheetType)
-        )
-      )
-      .get();
+    const existing = await getServiceWorksheet(db, orderId, acUnitId, worksheetType);
 
     if (!existing) {
       return c.json({ worksheet: null });
@@ -100,73 +88,13 @@ worksheetsRouter.put(
     const body = await c.req.json();
     const parsed = upsertWorksheetSchema.parse(body);
 
-    const { completedCount, totalCount } = countCompletedWorksheetItems(
-      worksheetType,
-      parsed.data
-    );
-    const now = new Date();
-    const dataJson = JSON.stringify(parsed.data);
-
-    const existing = await db
-      .select()
-      .from(schema.serviceWorksheets)
-      .where(
-        and(
-          eq(schema.serviceWorksheets.serviceOrderId, orderId),
-          eq(schema.serviceWorksheets.acUnitId, acUnitId),
-          eq(schema.serviceWorksheets.worksheetType, worksheetType)
-        )
-      )
-      .get();
-
-    if (existing) {
-      await db
-        .update(schema.serviceWorksheets)
-        .set({
-          dataJson,
-          completedCount,
-          totalCount,
-          updatedBy: user?.id ?? null,
-          updatedAt: now,
-        })
-        .where(eq(schema.serviceWorksheets.id, existing.id));
-
-      return c.json({
-        success: true,
-        worksheet: {
-          ...existing,
-          dataJson,
-          data: parsed.data,
-          completedCount,
-          totalCount,
-          updatedBy: user?.id ?? null,
-          updatedAt: now,
-        },
-      });
-    }
-
-    const id = `ws_${Date.now()}_${Math.random().toString(36).substring(2, 8)}`;
-    const record = {
-      id,
+    const { worksheet } = await upsertServiceWorksheet(db, {
       serviceOrderId: orderId,
       acUnitId,
       worksheetType,
-      dataJson,
-      completedCount,
-      totalCount,
+      data: parsed.data as WorksheetDataFor<typeof worksheetType>,
       updatedBy: user?.id ?? null,
-      createdAt: now,
-      updatedAt: now,
-    };
-
-    await db.insert(schema.serviceWorksheets).values(record);
-
-    return c.json({
-      success: true,
-      worksheet: {
-        ...record,
-        data: parsed.data,
-      },
     });
+    return c.json({ success: true, worksheet });
   }
 );

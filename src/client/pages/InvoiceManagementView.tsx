@@ -1,3 +1,4 @@
+import { apiGet, isApiError, apiErrorMessage, sendInvoiceEmail } from "../lib/api";
 import React, { useState, useEffect } from "react";
 import { FileText, Send, Download, CheckCircle, Mail, DollarSign, Calendar, Building, Loader2 } from "lucide-react";
 
@@ -22,9 +23,8 @@ export function InvoiceManagementView() {
 
   const fetchInvoices = async () => {
     try {
-      const res = await fetch("/api/invoices");
-      if (res.ok) {
-        const list = (await res.json()) as any[];
+      const list = await apiGet<any[]>("invoices").catch(() => [] as any[]);
+      {
         if (list.length > 0) {
           const mapped: Invoice[] = list.map((item: any) => ({
             id: item.invoice.id,
@@ -75,22 +75,17 @@ export function InvoiceManagementView() {
   const handleSendEmail = async (id: string) => {
     setEmailSending(id);
     try {
-      const res = await fetch(`/api/invoices/${id}/send-email`, {
-        method: "POST",
-      });
-      const data = (await res.json()) as any;
-      if (res.ok && data.success === true) {
+      const data = await sendInvoiceEmail(id);
+      {
         setInvoices((prev) =>
           prev.map((inv) =>
             inv.id === id ? { ...inv, status: "SENT", sentAt: "Baru Saja" } : inv
           )
         );
-      } else {
-        alert(data.error || "Gagal mengirim email faktur. Pastikan Resend API Key sudah diatur di Pengaturan Gateway.");
       }
     } catch (err: any) {
       console.error("Failed to send invoice email:", err);
-      alert("Terjadi kesalahan jaringan saat mengirim email.");
+      alert(isApiError(err) ? apiErrorMessage(err, "Gagal mengirim email faktur. Pastikan Resend API Key sudah diatur di Pengaturan Gateway.") : "Terjadi kesalahan jaringan saat mengirim email.");
     } finally {
       setEmailSending(null);
     }

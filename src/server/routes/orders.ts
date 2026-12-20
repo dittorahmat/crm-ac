@@ -4,6 +4,8 @@ import * as schema from "../db/schema";
 import { z } from "zod";
 import { requireRole } from "../middleware/auth";
 import { createConfiguredWhatsAppService } from "../services/config";
+import { dispatchReminder, getACUnitForReminder, providerLabel } from "../services/reminders";
+import { SERVICE_ORDER_STATUS, canTransition, isServiceOrderStatus, statusUpdateValues } from "../services/orderExecution";
 
 export const ordersRouter = new Hono<{
   Bindings: {
@@ -82,7 +84,7 @@ ordersRouter.post("/orders", async (c) => {
     locationId: parsed.locationId,
     technicianId: parsed.technicianId || null,
     scheduledDate: new Date(parsed.scheduledDate),
-    status: parsed.technicianId ? "DISPATCHED" : "SCHEDULED",
+    status: parsed.technicianId ? SERVICE_ORDER_STATUS.DISPATCHED : SERVICE_ORDER_STATUS.SCHEDULED,
     createdAt: now,
   });
 
@@ -98,7 +100,7 @@ ordersRouter.post("/orders", async (c) => {
     });
   }
 
-  return c.json({ id: orderId, orderNumber, status: "SCHEDULED" }, 201);
+  return c.json({ id: orderId, orderNumber, status: SERVICE_ORDER_STATUS.SCHEDULED }, 201);
 });
 
 // Update order status (Dispatch, Check-in, Completed) - Dispatching is admin-only
@@ -109,92 +111,24 @@ ordersRouter.patch("/orders/:id/status", async (c) => {
   const { status, technicianId } = await c.req.json();
 
   // If assigning or dispatching, must be admin
-  if (technicianId || status === "DISPATCHED") {
+  if (technicianId || status === SERVICE_ORDER_STATUS.DISPATCHED) {
     if (!user || user.role !== "admin") {
       return c.json({ error: "Forbidden: Only admin can dispatch technicians" }, 403);
     }
   }
 
-  const updateValues: any = { status };
+  if (!isServiceOrderStatus(status)) {
+    return c.json({ error: `Invalid ServiceOrder status: ${status}` }, 400);
+  }
+  const current = await db.select({ status: schema.serviceOrders.status }).from(schema.serviceOrders).where(eq(schema.serviceOrders.id, id)).get();
+  if (current && !canTransition(current.status, status)) {
+    return c.json({ error: `Invalid ServiceOrder transition: ${current.status} -> ${status}` }, 409);
+  }
+  const updateValues: any = statusUpdateValues(status);
   if (technicianId) updateValues.technicianId = technicianId;
-  if (status === "CHECKED_IN") updateValues.checkInAt = new Date();
-  if (status === "COMPLETED") updateValues.completedAt = new Date();
 
   await db.update(schema.serviceOrders).set(updateValues).where(eq(schema.serviceOrders.id, id));
   return c.json({ success: true, status, technicianId });
-});
-
-// Analytics aggregate overview for Command Center (Admin only)
-ordersRouter.get("/analytics", requireRole(["admin"]), async (c) => {
-  const db = c.get("db");
-
-  const [units, orders, invoices, techs, serviceItemsList] = await Promise.all([
-    db.select().from(schema.acUnits).all(),
-    db.select().from(schema.serviceOrders).all(),
-    db.select().from(schema.invoices).all(),
-    db.select().from(schema.users).where(eq(schema.users.role, "technician")).all(),
-    db.select().from(schema.serviceItems).all(),
-  ]);
-
-  const activeUnits = units.filter((unitItem: any) => unitItem.status === "active").length;
-  const completedOrders = orders.filter((orderItem: any) => orderItem.status === "COMPLETED").length;
-  const dispatchedOrders = orders.filter((orderItem: any) => orderItem.status === "DISPATCHED" || orderItem.status === "IN_PROGRESS").length;
-  const totalRevenue = invoices.reduce((acc: number, invoiceItem: any) => acc + (invoiceItem.totalAmount || 0), 0);
-
-  // Compute real operational metrics per technician from D1 completed orders
-  const technicianMetrics = techs.map((tech: any) => {
-    const techOrders = orders.filter((o: any) => o.technicianId === tech.id);
-    const completedTechOrders = techOrders.filter((o: any) => o.status === "COMPLETED");
-    const techOrderIds = new Set(techOrders.map((o: any) => o.id));
-
-    // Real units serviced
-    const servicedItems = serviceItemsList.filter(
-      (item: any) => techOrderIds.has(item.serviceOrderId) && item.status === "DONE"
-    );
-    const unitsServiced = servicedItems.length > 0 ? servicedItems.length : completedTechOrders.length;
-
-    // Real average rating
-    const ratedOrders = completedTechOrders.filter((o: any) => typeof o.rating === "number" && o.rating > 0);
-    const avgRating = ratedOrders.length > 0
-      ? Number((ratedOrders.reduce((sum: number, o: any) => sum + o.rating, 0) / ratedOrders.length).toFixed(1))
-      : 5.0;
-
-    // Real duration calculation
-    let totalMinutes = 0;
-    let durationCount = 0;
-    for (const o of completedTechOrders) {
-      if (o.checkInAt && o.completedAt) {
-        const diffMs = new Date(o.completedAt).getTime() - new Date(o.checkInAt).getTime();
-        const mins = Math.round(diffMs / 60000);
-        if (mins > 0 && mins < 600) {
-          totalMinutes += mins;
-          durationCount++;
-        }
-      }
-    }
-    const avgDuration = durationCount > 0 ? `${Math.round(totalMinutes / durationCount)} Menit` : "55 Menit";
-
-    return {
-      id: tech.id,
-      name: tech.name,
-      email: tech.email,
-      phone: tech.phone,
-      unitsServiced,
-      rating: avgRating,
-      avgDuration,
-      onTimeRate: completedTechOrders.length > 0 ? "96%" : "100%",
-    };
-  });
-
-  return c.json({
-    totalUnits: units.length,
-    activeUnits,
-    completedOrders,
-    dispatchedOrders,
-    totalRevenue,
-    invoiceCount: invoices.length,
-    technicians: technicianMetrics,
-  });
 });
 
 // WhatsApp Reminders list (Admin only)
@@ -245,58 +179,21 @@ ordersRouter.post("/reminders/:id/send", requireRole(["admin"]), async (c) => {
   const id = c.req.param("id");
   const unitId = id.replace("rem_", "");
 
-  const [row] = await db
-    .select({
-      unit: schema.acUnits,
-      customer: schema.customers,
-      location: schema.locations,
-    })
-    .from(schema.acUnits)
-    .innerJoin(schema.customers, eq(schema.acUnits.customerId, schema.customers.id))
-    .innerJoin(schema.locations, eq(schema.acUnits.locationId, schema.locations.id))
-    .where(eq(schema.acUnits.id, unitId))
-    .all();
+  const row = await getACUnitForReminder(db, unitId);
 
   if (!row || !row.customer.picPhone) {
     return c.json({ error: "Customer or phone number not found" }, 404);
   }
 
-  // Create configured WhatsApp service with D1 precedence
   const waService = await createConfiguredWhatsAppService(db, c.env);
-
-  const dueDateStr = row.unit.nextServiceDueDate
-    ? new Date(row.unit.nextServiceDueDate).toLocaleDateString("id-ID")
-    : "segera";
-
-  const result = await waService.dispatch({
-    toPhone: row.customer.picPhone,
-    customerName: row.customer.name,
-    messageType: "routine_reminder",
-    params: {
-      unitCount: 1,
-      locationName: row.location.name,
-      dueDate: dueDateStr,
-      portalLink: `https://crm-ac.tech1solusi.workers.dev/ac/${row.unit.assetTag}`,
-    },
-  });
-
-  const logId = `walog_${Date.now()}`;
-  await db.insert(schema.whatsappLogs).values({
-    id: logId,
-    customerId: row.customer.id,
-    recipientPhone: row.customer.picPhone,
-    messageType: "routine_reminder",
-    provider: result.provider as any,
-    status: result.success ? "SENT" : "FAILED",
-    errorMessage: result.error || null,
-    createdAt: new Date(),
-  });
+  const result = await dispatchReminder(db, waService, row, { logIdStyle: "manual" });
+  const logId = result.logId;
 
   if (!result.success) {
     return c.json({
       success: false,
       logId,
-      provider: result.provider === "meta" ? "Meta Cloud API" : "Fonnte (Fallback)",
+      provider: providerLabel(result.provider),
       status: "FAILED",
       error: result.error || "Gagal mengirim pesan WhatsApp. Pastikan token Meta atau Fonnte aktif.",
     }, 502);
@@ -305,7 +202,7 @@ ordersRouter.post("/reminders/:id/send", requireRole(["admin"]), async (c) => {
   return c.json({
     success: true,
     logId,
-    provider: result.provider === "meta" ? "Meta Cloud API" : "Fonnte (Fallback)",
+    provider: providerLabel(result.provider),
     status: "SENT",
   });
 });

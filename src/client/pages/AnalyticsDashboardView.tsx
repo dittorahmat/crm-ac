@@ -1,3 +1,4 @@
+import { apiGet } from "../lib/api";
 import React, { useState, useEffect } from "react";
 import { 
   BarChart3, 
@@ -38,9 +39,8 @@ export function AnalyticsDashboardView() {
   useEffect(() => {
     async function loadMetrics() {
       try {
-        const res = await fetch("/api/analytics");
-        if (res.ok) {
-          const data = (await res.json()) as any;
+        const data = await apiGet<any>("analytics");
+        {
           if (data) {
             setMetrics({
               totalUnits: data.totalUnits || 0,

@@ -15,6 +15,7 @@ Instructions and configuration for AI agents working in this repository.
   - Technicians cannot generate invoices or dispatch billing emails; post-scan `/ac/:assetTag` routes technicians to `FieldTrackingView` and admins to `ACUnitDetailView`.
 - **No Pseudo/Mock Data**: Use real HTML5 `<canvas>` signatures, real `<input type="file" accept="image/*">` R2 uploads, real D1 aggregations for analytics, and explicit `{ success: boolean }` responses before marking delivery `SENT`.
 - **Typed Worksheet Payloads**: All `serviceWorksheets.dataJson` payloads must use shared discriminated union types in `src/shared/worksheets.ts`.
+- **Deep Modules, Small Interfaces**: behaviour lives behind a small interface at a clean seam — terms module/interface/seam/adapter/leverage/locality; deletion test decides. Concept→owner map, field-execution flow, and seam rules: `docs/agents/architecture.md`. Mechanical violations are caught by `scripts/check-ui-guardrails.ts` in `bun run check`.
 
 ## Frontend & Design Quality
 
@@ -22,16 +23,7 @@ Follow the **Clean B2B Field Service Standard** (light mode `bg-slate-50`, `bg-w
 
 ## Guardrails & Verification Suite
 
-Always run before committing, opening PRs, or claiming tickets complete:
-```bash
-bun run check
-```
-Runs `tsc --noEmit`, `check:glossary` (canonical domain terms), `check:ui` (light-mode/Tailwind v3/accessibility/pure-TS/.gitattributes checks), and `vite build`.
-
-For live dev server design compliance:
-```bash
-bun run taste:check
-```
+Always run before committing, opening PRs, or claiming tickets complete: `bun run check` (typecheck + tests + glossary + UI guardrails + build — see `package.json`). For UI changes, also verify against the live dev server with `bun run taste:check` before claiming done.
 
 ## Windows & Tooling Gotchas
 

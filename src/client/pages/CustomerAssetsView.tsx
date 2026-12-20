@@ -1,3 +1,4 @@
+import { apiGet, apiPost } from "../lib/api";
 import React, { useState, useEffect } from "react";
 import { Building2, MapPin, Layers, Cpu, Plus, CheckCircle2, ChevronRight, Hash, Eye, QrCode, X } from "lucide-react";
 
@@ -42,25 +43,18 @@ export function CustomerAssetsView({ onInspectUnit }: { onInspectUnit?: (tag: st
   useEffect(() => {
     async function loadData() {
       try {
-        const custRes = await fetch("/api/customers");
-        if (custRes.ok) {
-          const custList = await custRes.json();
-          if (Array.isArray(custList) && custList.length > 0) {
-            setCustomers(custList);
-            setSelectedCustomerId(custList[0].id);
-          }
+        const custList = await apiGet<any[]>("customers").catch(() => []);
+        if (Array.isArray(custList) && custList.length > 0) {
+          setCustomers(custList);
+          setSelectedCustomerId(custList[0].id);
         }
-
-        const unitsRes = await fetch("/api/ac-units");
-        if (unitsRes.ok) {
-          const unitsList = await unitsRes.json();
-          if (Array.isArray(unitsList) && unitsList.length > 0) {
-            setUnits(unitsList.map((u: any) => ({
-              ...u,
-              lastHealthScore: 95,
-              lastServiceDate: "23 Okt 2026",
-            })));
-          }
+        const unitsList = await apiGet<any[]>("ac-units").catch(() => []);
+        if (Array.isArray(unitsList) && unitsList.length > 0) {
+          setUnits(unitsList.map((u: any) => ({
+            ...u,
+            lastHealthScore: 95,
+            lastServiceDate: "23 Okt 2026",
+          })));
         }
       } catch (e) {
         console.error("Failed to load D1 customers, falling back to local cache", e);
@@ -162,11 +156,7 @@ export function CustomerAssetsView({ onInspectUnit }: { onInspectUnit?: (tag: st
     };
 
     try {
-      await fetch("/api/ac-units", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(payload),
-      });
+      await apiPost("ac-units", payload);
     } catch (err) {
       console.error(err);
     }

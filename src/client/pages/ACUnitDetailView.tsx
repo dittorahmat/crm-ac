@@ -1,3 +1,4 @@
+import { apiGet, getAcUnitByTagPath, isApiError } from "../lib/api";
 import React, { useState, useEffect } from "react";
 import QRCode from "qrcode";
 import { 
@@ -36,15 +37,11 @@ export function ACUnitDetailView({ assetTag, onBack }: ACUnitDetailProps) {
     async function fetchUnit() {
       try {
         const tag = assetTag || "AC-MSF-SRV-01";
-        const res = await fetch(`/api/ac-units/tag/${encodeURIComponent(tag)}`);
-        if (res.ok) {
-          const data = await res.json();
-          setLiveData(data);
-          setNotFound(false);
-        } else if (res.status === 404) {
-          setNotFound(true);
-        }
+        const data = await apiGet<any>(getAcUnitByTagPath(tag));
+        setLiveData(data);
+        setNotFound(false);
       } catch (err) {
+        if (isApiError(err, 404)) setNotFound(true);
         console.error("Failed to load unit details from D1:", err);
       } finally {
         setLoading(false);

@@ -4,6 +4,8 @@ import * as schema from "../db/schema";
 import { requireAuth, requireRole } from "../middleware/auth";
 import type { ServiceReportData } from "../../shared/serviceReport";
 import { getSystemSettings } from "../services/config";
+import { normalizeServiceReportSignatureUrls, upsertServiceWorksheet } from "../services/serviceWorksheet";
+import { SERVICE_ORDER_STATUS, canTransition, orderStatusFromJobStatus } from "../services/orderExecution";
 
 export const evidenceRouter = new Hono<{
   Bindings: { DB: D1Database; R2: R2Bucket };
@@ -143,17 +145,17 @@ evidenceRouter.post("/orders/:id/complete", async (c) => {
   );
 
   const now = new Date();
-  const jobStatus = serviceReport?.jobStatus;
-  const orderStatus =
-    !jobStatus || jobStatus === "COMPLETED" || jobStatus === "FINISH"
-      ? "COMPLETED"
-      : "IN_PROGRESS";
+  const orderStatus = orderStatusFromJobStatus(serviceReport?.jobStatus);
+  const currentOrder = await db.select({ status: schema.serviceOrders.status }).from(schema.serviceOrders).where(eq(schema.serviceOrders.id, id)).get();
+  if (currentOrder && !canTransition(currentOrder.status, orderStatus)) {
+    return c.json({ error: `Invalid ServiceOrder transition: ${currentOrder.status} -> ${orderStatus}` }, 409);
+  }
 
   await db
     .update(schema.serviceOrders)
     .set({
       status: orderStatus,
-      completedAt: orderStatus === "COMPLETED" ? now : null,
+      completedAt: orderStatus === SERVICE_ORDER_STATUS.COMPLETED ? now : null,
       customerPicSignatureUrl: customerSigUrl ?? null,
       customerPicSignerName:
         serviceReport?.signatures?.customer?.name || signerName || null,
@@ -173,63 +175,20 @@ evidenceRouter.post("/orders/:id/complete", async (c) => {
       .get();
 
     if (firstItem?.acUnitId) {
-      const normalizedReport: ServiceReportData = {
-        ...serviceReport,
-        signatures: {
-          customer: {
-            name: serviceReport.signatures.customer.name || signerName || "",
-            signatureUrl: customerSigUrl || serviceReport.signatures.customer.signatureUrl,
-          },
-          serviceEngineer: {
-            name: serviceReport.signatures.serviceEngineer.name || "",
-            signatureUrl:
-              engineerSigUrl || serviceReport.signatures.serviceEngineer.signatureUrl,
-          },
-          supervisor: {
-            name: serviceReport.signatures.supervisor.name || "",
-            signatureUrl:
-              supervisorSigUrl || serviceReport.signatures.supervisor.signatureUrl,
-          },
-        },
-      };
-
-      const existing = await db
-        .select()
-        .from(schema.serviceWorksheets)
-        .where(
-          and(
-            eq(schema.serviceWorksheets.serviceOrderId, id),
-            eq(schema.serviceWorksheets.worksheetType, "service_report")
-          )
-        )
-        .get();
-
-      const dataJson = JSON.stringify(normalizedReport);
-      if (existing) {
-        await db
-          .update(schema.serviceWorksheets)
-          .set({
-            dataJson,
-            completedCount: 1,
-            totalCount: 1,
-            updatedBy: user?.id ?? null,
-            updatedAt: now,
-          })
-          .where(eq(schema.serviceWorksheets.id, existing.id));
-      } else {
-        await db.insert(schema.serviceWorksheets).values({
-          id: `sw_${crypto.randomUUID().slice(0, 12)}`,
-          serviceOrderId: id,
-          acUnitId: firstItem.acUnitId,
-          worksheetType: "service_report",
-          dataJson,
-          completedCount: 1,
-          totalCount: 1,
-          updatedBy: user?.id ?? null,
-          createdAt: now,
-          updatedAt: now,
-        });
-      }
+      const normalizedReport = normalizeServiceReportSignatureUrls(
+        serviceReport,
+        { customer: customerSigUrl, serviceEngineer: engineerSigUrl, supervisor: supervisorSigUrl },
+        signerName
+      );
+      await upsertServiceWorksheet(db, {
+        serviceOrderId: id,
+        acUnitId: firstItem.acUnitId,
+        worksheetType: "service_report",
+        data: normalizedReport,
+        updatedBy: user?.id ?? null,
+        now,
+        idPrefix: "sw",
+      });
     }
   }
 

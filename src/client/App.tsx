@@ -10,6 +10,7 @@ import { AnalyticsDashboardView } from "./pages/AnalyticsDashboardView";
 import { ACUnitDetailView } from "./pages/ACUnitDetailView";
 import { SystemSettingsView } from "./pages/SystemSettingsView";
 import { parseAssetTagFromUrl } from "./lib/scanner";
+import { NAV_TAB_ROLES, isVerifiedRole, landingTab, mobileBottomVariant, resolveDestination, resolveTab, sessionFromUser, unitDetailBackTab } from "./lib/routing";
 
 const BarcodeScanModal = lazy(() =>
   import("./components/BarcodeScanModal").then((m) => ({ default: m.BarcodeScanModal }))
@@ -40,37 +41,35 @@ export function App() {
   const [user, setUser] = useState<{ name: string; email: string; role: "admin" | "technician" } | null>(null);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [showScanModal, setShowScanModal] = useState(false);
+  const [sessionLoading, setSessionLoading] = useState(true);
+  useEffect(() => { setSessionLoading(false); }, []);
 
-  // Check initial deep-linked /ac/:assetTag URL
+  // Deep-linked /ac/:assetTag: resolved only for a verified session via routing.ts.
+  // Fixes pre-login bug: previously user=null fell into else -> unit_detail (fail-open).
   useEffect(() => {
     const path = window.location.pathname;
-    if (path.includes("/ac/")) {
-      const tag = parseAssetTagFromUrl(path);
-      if (tag) {
-        setInspectingTag(tag);
-        if (user?.role === "technician") {
-          setActiveTab("service_flow");
-        } else {
-          setActiveTab("unit_detail");
-        }
-      }
-    }
-  }, [user]);
+    if (!path.includes("/ac/")) return;
+    const tag = parseAssetTagFromUrl(path);
+    if (!tag) return;
+    const dest = resolveDestination(sessionFromUser(user, sessionLoading), { kind: "deep_link", assetTag: tag });
+    if (dest.kind !== "view") return;
+    setInspectingTag(dest.assetTag ?? tag);
+    setActiveTab(dest.tab);
+  }, [user, sessionLoading]);
 
   const handleScannedTag = (rawText: string) => {
     const tag = parseAssetTagFromUrl(rawText);
     setInspectingTag(tag);
     window.history.pushState({}, "", `/ac/${encodeURIComponent(tag)}`);
 
-    // Role-based routing: Technician directed to service flow with active unit, Admin to asset passport
-    if (user?.role === "technician") {
-      setActiveTab("service_flow");
-    } else {
-      setActiveTab("unit_detail");
-    }
+    const dest = resolveDestination(sessionFromUser(user), { kind: "scan", assetTag: tag });
+    if (dest.kind === "view") setActiveTab(dest.tab);
   };
 
-  if (!user) {
+  if (sessionLoading && !user) {
+    return <div className="min-h-screen flex items-center justify-center bg-slate-50 text-slate-500 text-sm">Memuat sesi…</div>;
+  }
+  if (!user || !isVerifiedRole(user.role)) {
     return (
       <LoginPage
         onLoginSuccess={(userData) => {
@@ -79,31 +78,28 @@ export function App() {
             return;
           }
           setUser(userData);
-          // Auto-direct technicians to field operational workflow
-          if (userData.role === "technician") {
-            setActiveTab("service_flow");
-          } else {
-            setActiveTab("dashboard");
-          }
+          const dest = resolveDestination(sessionFromUser(userData), { kind: "login_success" });
+          if (dest.kind === "view") setActiveTab(dest.tab);
+          // Deep-link effect re-runs on [user] and overrides landing if /ac/:tag present.
         }}
       />
     );
   }
 
-  // Define full navigation items with RBAC roles
-  const allNavItems = [
-    { id: "dashboard", label: "Dashboard Metrik", icon: BarChart3, roles: ["admin"] },
-    { id: "customers", label: "Aset & Customer B2B", icon: Building2, roles: ["admin"] },
-    { id: "tags", label: "Cetak Label QR Code", icon: QrCode, roles: ["admin"] },
-    { id: "schedules", label: "Penjadwalan Teknisi", icon: CalendarClock, roles: ["admin", "technician"] },
-    { id: "service_flow", label: "Tracking Lapangan (Real-time)", icon: ClipboardCheck, roles: ["admin", "technician"] },
-    { id: "invoices", label: "Faktur & Tagihan PDF", icon: FileText, roles: ["admin"] },
-    { id: "reminders", label: "Otomasi WhatsApp (3-6 Bulan)", icon: Bell, roles: ["admin"] },
-    { id: "settings", label: "Pengaturan Gateway", icon: Settings, roles: ["admin"] },
-  ] as const;
-
-  const currentRole: "admin" | "technician" = user.role;
-  const navItems = allNavItems.filter((item) => (item.roles as readonly string[]).includes(currentRole));
+  // Nav labels/icons only; roles come solely from routing.ts (NAV_TAB_ROLES).
+  const navMeta = {
+    dashboard: { label: "Dashboard Metrik", icon: BarChart3 },
+    customers: { label: "Aset & Customer B2B", icon: Building2 },
+    tags: { label: "Cetak Label QR Code", icon: QrCode },
+    schedules: { label: "Penjadwalan Teknisi", icon: CalendarClock },
+    service_flow: { label: "Tracking Lapangan (Real-time)", icon: ClipboardCheck },
+    invoices: { label: "Faktur & Tagihan PDF", icon: FileText },
+    reminders: { label: "Otomasi WhatsApp (3-6 Bulan)", icon: Bell },
+    settings: { label: "Pengaturan Gateway", icon: Settings },
+  } as const;
+  const currentRole = user.role; // verified by the fail-closed gate above
+  const navItems = NAV_TAB_ROLES.filter((i) => i.roles.includes(currentRole)).map((i) => ({ id: i.id, ...navMeta[i.id] }));
+  const effectiveTab = resolveTab(currentRole, activeTab) ?? landingTab(currentRole) ?? "service_flow";
 
   return (
     <div className="min-h-screen flex flex-col md:flex-row bg-slate-50 text-slate-900">
@@ -191,7 +187,8 @@ export function App() {
               <button
                 key={item.id}
                 onClick={() => {
-                  setActiveTab(item.id);
+                  const dest = resolveDestination(sessionFromUser(user), { kind: "tab_select", tab: item.id });
+                  if (dest.kind === "view") setActiveTab(dest.tab);
                   setMobileMenuOpen(false);
                 }}
                 className={`w-full flex items-center gap-3 px-3.5 py-3 rounded-xl text-xs font-semibold transition-all interactive-button ${
@@ -279,25 +276,25 @@ export function App() {
 
         <main className="flex-1 overflow-y-auto p-4 sm:p-6 md:p-10 pb-20 md:pb-8">
         <div className="max-w-7xl mx-auto wrap">
-          {activeTab === "dashboard" && (currentRole === "admin" ? <AnalyticsDashboardView /> : <FieldTrackingView initialUnitTag={inspectingTag} />)}
-          {activeTab === "customers" && (currentRole === "admin" ? (
+          {effectiveTab === "dashboard" && <AnalyticsDashboardView />}
+          {effectiveTab === "customers" && (
             <CustomerAssetsView
               onInspectUnit={(tag) => {
-                setInspectingTag(tag);
-                setActiveTab("unit_detail");
+                const dest = resolveDestination(sessionFromUser(user), { kind: "inspect_unit", assetTag: tag });
+                if (dest.kind === "view") { setInspectingTag(dest.assetTag ?? tag); setActiveTab(dest.tab); }
               }}
             />
-          ) : <FieldTrackingView initialUnitTag={inspectingTag} />)}
-          {activeTab === "tags" && (currentRole === "admin" ? <BarcodePrintView /> : <FieldTrackingView initialUnitTag={inspectingTag} />)}
-          {activeTab === "schedules" && <ServiceScheduleView />}
-          {activeTab === "service_flow" && <FieldTrackingView initialUnitTag={inspectingTag} />}
-          {activeTab === "invoices" && (currentRole === "admin" ? <InvoiceManagementView /> : <FieldTrackingView initialUnitTag={inspectingTag} />)}
-          {activeTab === "reminders" && (currentRole === "admin" ? <WhatsAppReminderView /> : <FieldTrackingView initialUnitTag={inspectingTag} />)}
-          {activeTab === "settings" && (currentRole === "admin" ? <SystemSettingsView /> : <FieldTrackingView initialUnitTag={inspectingTag} />)}
-          {activeTab === "unit_detail" && (
+          )}
+          {effectiveTab === "tags" && <BarcodePrintView />}
+          {effectiveTab === "schedules" && <ServiceScheduleView />}
+          {effectiveTab === "service_flow" && <FieldTrackingView initialUnitTag={inspectingTag} />}
+          {effectiveTab === "invoices" && <InvoiceManagementView />}
+          {effectiveTab === "reminders" && <WhatsAppReminderView />}
+          {effectiveTab === "settings" && <SystemSettingsView />}
+          {effectiveTab === "unit_detail" && (
             <ACUnitDetailView
               assetTag={inspectingTag}
-              onBack={() => setActiveTab(currentRole === "admin" ? "customers" : "service_flow")}
+              onBack={() => { const back = unitDetailBackTab(currentRole); if (back) setActiveTab(back); }}
             />
           )}
         </div>
@@ -309,7 +306,7 @@ export function App() {
         aria-label="Navigasi Bawah Mobile" 
         className="md:hidden fixed bottom-0 inset-x-0 bg-white/95 backdrop-blur-md border-t border-slate-200 z-40 px-2 py-1.5 grid grid-cols-5 items-center shadow-lg no-print"
       >
-        {currentRole === "technician" ? (
+        {mobileBottomVariant(currentRole) === "technician" ? (
           <>
             <button
               onClick={() => setActiveTab("service_flow")}
@@ -344,7 +341,8 @@ export function App() {
 
             <button
               onClick={() => {
-                setActiveTab("unit_detail");
+                const dest = resolveDestination(sessionFromUser(user), { kind: "inspect_unit", assetTag: inspectingTag });
+                if (dest.kind === "view") setActiveTab(dest.tab);
                 setMobileMenuOpen(false);
               }}
               className={`flex flex-col items-center justify-center gap-1 py-1 px-1 rounded-xl transition-colors ${

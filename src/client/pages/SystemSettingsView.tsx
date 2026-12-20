@@ -1,3 +1,4 @@
+import { apiGet, apiPost } from "../lib/api";
 import React, { useState, useEffect } from "react";
 import { Settings, ShieldCheck, Key, Send, CheckCircle2, AlertCircle, Save, Loader2, Mail, MessageSquare } from "lucide-react";
 
@@ -38,11 +39,8 @@ export function SystemSettingsView() {
   useEffect(() => {
     async function loadSettings() {
       try {
-        const res = await fetch("/api/settings");
-        if (res.ok) {
-          const data = (await res.json()) as SettingsData;
-          setSettings(data);
-        }
+        const data = await apiGet<SettingsData>("settings");
+        setSettings(data);
       } catch (err) {
         console.error("Failed to load settings:", err);
       } finally {
@@ -57,20 +55,12 @@ export function SystemSettingsView() {
     setSaving(true);
     setSaveSuccess(false);
     try {
-      const res = await fetch("/api/settings", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(settings),
-      });
-
-      if (res.ok) {
-        setSaveSuccess(true);
-        setTimeout(() => setSaveSuccess(false), 3000);
-      } else {
-        alert("Gagal menyimpan konfigurasi ke sistem.");
-      }
+      await apiPost("settings", settings);
+      setSaveSuccess(true);
+      setTimeout(() => setSaveSuccess(false), 3000);
     } catch (err) {
       console.error("Save settings error:", err);
+      alert("Gagal menyimpan konfigurasi ke sistem.");
     } finally {
       setSaving(false);
     }
@@ -80,12 +70,7 @@ export function SystemSettingsView() {
     setTestingWa(true);
     setWaResult(null);
     try {
-      const res = await fetch("/api/settings/test-whatsapp", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ targetPhone: testPhone }),
-      });
-      const data = await res.json();
+      const data = await apiPost<any>("settings/test-whatsapp", { targetPhone: testPhone });
       setWaResult(data);
     } catch (err: any) {
       setWaResult({ success: false, error: err.message });
@@ -98,12 +83,7 @@ export function SystemSettingsView() {
     setTestingEmail(true);
     setEmailResult(null);
     try {
-      const res = await fetch("/api/settings/test-email", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ targetEmail: testEmail }),
-      });
-      const data = await res.json();
+      const data = await apiPost<any>("settings/test-email", { targetEmail: testEmail });
       setEmailResult(data);
     } catch (err: any) {
       setEmailResult({ success: false, error: err.message });
