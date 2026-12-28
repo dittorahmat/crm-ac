@@ -116,6 +116,18 @@ app.get("/api/me", (c) => {
   return c.json({ user });
 });
 
+// SPA fallback for client-side routes (e.g. /ac/:assetTag)
+app.get("*", async (c) => {
+  if (c.req.path.startsWith("/api/")) {
+    return c.json({ error: "Not Found" }, 404);
+  }
+  if (c.env.ASSETS) {
+    const url = new URL("/index.html", c.req.url);
+    return c.env.ASSETS.fetch(new Request(url.toString(), { method: "GET" }));
+  }
+  return c.notFound();
+});
+
 export default {
   fetch: app.fetch,
   async scheduled(event: ScheduledEvent, env: Bindings, ctx: ExecutionContext) {

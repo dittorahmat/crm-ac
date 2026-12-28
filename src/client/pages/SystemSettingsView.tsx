@@ -95,11 +95,11 @@ export function SystemSettingsView() {
   return (
     <div className="space-y-6 wrap">
       {/* Header */}
-      <section className="bg-white border border-slate-200 rounded-2xl p-6 shadow-sm">
+      <section className="bg-white border border-sky-200/70 rounded-2xl p-6 shadow-sm">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div>
             <h2 className="text-xl md:text-2xl font-bold tracking-tight text-slate-900 flex items-center gap-2">
-              <Settings className="w-6 h-6 text-blue-600" />
+              <Settings className="w-6 h-6 text-sky-600" />
               Pengaturan Gateway & Otomasi
             </h2>
             <p className="text-xs md:text-sm text-slate-500 mt-1">
@@ -119,9 +119,9 @@ export function SystemSettingsView() {
       {/* Main Settings Form */}
       <form onSubmit={handleSave} className="space-y-6">
         {/* WhatsApp Gateway Settings */}
-        <section className="bg-white border border-slate-200 rounded-2xl p-6 space-y-5 shadow-sm">
-          <div className="flex items-center gap-2 border-b border-slate-100 pb-3">
-            <MessageSquare className="w-5 h-5 text-blue-600" />
+        <section className="bg-white border border-sky-200/70 rounded-2xl p-6 space-y-5 shadow-sm">
+          <div className="flex items-center gap-2 border-b border-sky-100 pb-3">
+            <MessageSquare className="w-5 h-5 text-sky-600" />
             <h3 className="text-sm font-bold text-slate-900">WhatsApp Gateway Configuration</h3>
           </div>
 
@@ -142,7 +142,7 @@ export function SystemSettingsView() {
                 placeholder={settings.hasMetaToken ? "Token tersimpan (biarkan kosong jika tidak diubah)" : "EAAG..."}
                 value={settings.metaWaToken}
                 onChange={(e) => setSettings({ ...settings, metaWaToken: e.target.value })}
-                className="w-full min-h-[44px] px-3 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs text-slate-900 font-mono focus:outline-none focus:border-blue-500 focus:bg-white"
+                className="w-full min-h-[44px] px-3 py-2.5 bg-slate-50 border border-sky-200/80 rounded-xl text-xs text-slate-900 font-mono focus:outline-none focus:border-sky-600 focus:bg-white"
               />
               <span className="text-[10px] text-slate-400 mt-1 block">
                 Token resmi WhatsApp Business Platform dari Meta Developer Dashboard
@@ -165,7 +165,7 @@ export function SystemSettingsView() {
                 placeholder="104928172635489"
                 value={settings.metaPhoneNumberId}
                 onChange={(e) => setSettings({ ...settings, metaPhoneNumberId: e.target.value })}
-                className="w-full min-h-[44px] px-3 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs text-slate-900 font-mono focus:outline-none focus:border-blue-500 focus:bg-white"
+                className="w-full min-h-[44px] px-3 py-2.5 bg-slate-50 border border-sky-200/80 rounded-xl text-xs text-slate-900 font-mono focus:outline-none focus:border-sky-600 focus:bg-white"
               />
               <span className="text-[10px] text-slate-400 mt-1 block">
                 ID nomor telepon WhatsApp Business yang terdaftar di Meta
@@ -188,7 +188,7 @@ export function SystemSettingsView() {
                 placeholder={settings.hasFonnteToken ? "Token tersimpan (biarkan kosong jika tidak diubah)" : "Token API Fonnte"}
                 value={settings.fonnteToken}
                 onChange={(e) => setSettings({ ...settings, fonnteToken: e.target.value })}
-                className="w-full min-h-[44px] px-3 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs text-slate-900 font-mono focus:outline-none focus:border-blue-500 focus:bg-white"
+                className="w-full min-h-[44px] px-3 py-2.5 bg-slate-50 border border-sky-200/80 rounded-xl text-xs text-slate-900 font-mono focus:outline-none focus:border-sky-600 focus:bg-white"
               />
               <span className="text-[10px] text-slate-400 mt-1 block">
                 Digunakan otomatis saat Meta Cloud API mengalami rate-limit atau template belum diapprove
@@ -198,9 +198,9 @@ export function SystemSettingsView() {
         </section>
 
         {/* Resend Email Gateway Settings */}
-        <section className="bg-white border border-slate-200 rounded-2xl p-6 space-y-5 shadow-sm">
-          <div className="flex items-center gap-2 border-b border-slate-100 pb-3">
-            <Mail className="w-5 h-5 text-blue-600" />
+        <section className="bg-white border border-sky-200/70 rounded-2xl p-6 space-y-5 shadow-sm">
+          <div className="flex items-center gap-2 border-b border-sky-100 pb-3">
+            <Mail className="w-5 h-5 text-sky-600" />
             <h3 className="text-sm font-bold text-slate-900">Email Transaksional (Resend API)</h3>
           </div>
 
@@ -220,7 +220,7 @@ export function SystemSettingsView() {
               placeholder={settings.hasResendApiKey ? "API key tersimpan (biarkan kosong jika tidak diubah)" : "re_123456789..."}
               value={settings.resendApiKey}
               onChange={(e) => setSettings({ ...settings, resendApiKey: e.target.value })}
-              className="w-full min-h-[44px] px-3 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs text-slate-900 font-mono focus:outline-none focus:border-blue-500 focus:bg-white"
+              className="w-full min-h-[44px] px-3 py-2.5 bg-slate-50 border border-sky-200/80 rounded-xl text-xs text-slate-900 font-mono focus:outline-none focus:border-sky-600 focus:bg-white"
             />
             <span className="text-[10px] text-slate-400 mt-1 block">
               Kunci API dari Resend.com untuk otomatisasi pengiriman faktur tagihan servis AC ke email PIC
@@ -233,7 +233,7 @@ export function SystemSettingsView() {
           <button
             type="submit"
             disabled={saving}
-            className="w-full sm:w-auto min-h-[48px] px-6 py-3 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-bold text-xs flex items-center justify-center gap-2 shadow-sm disabled:opacity-50 active:scale-95 transition-all"
+            className="w-full sm:w-auto min-h-[48px] px-6 py-3 rounded-full bg-slate-900 hover:bg-slate-800 text-white font-bold text-xs flex items-center justify-center gap-2 shadow-sm disabled:opacity-50 active:scale-95 transition-all"
           >
             {saving ? <Loader2 className="w-4 h-4 animate-spin" /> : <Save className="w-4 h-4" />}
             Simpan Konfigurasi
@@ -257,7 +257,7 @@ export function SystemSettingsView() {
           {/* WhatsApp Test Box */}
           <div className="p-4 rounded-xl bg-slate-50 border border-slate-200 space-y-3">
             <span className="text-xs font-bold text-slate-800 flex items-center gap-1.5">
-              <MessageSquare className="w-3.5 h-3.5 text-blue-600" />
+              <MessageSquare className="w-3.5 h-3.5 text-sky-600" />
               Test WhatsApp Reminder
             </span>
             <div>
@@ -291,7 +291,7 @@ export function SystemSettingsView() {
           {/* Email Test Box */}
           <div className="p-4 rounded-xl bg-slate-50 border border-slate-200 space-y-3">
             <span className="text-xs font-bold text-slate-800 flex items-center gap-1.5">
-              <Mail className="w-3.5 h-3.5 text-blue-600" />
+              <Mail className="w-3.5 h-3.5 text-sky-600" />
               Test Email Resend
             </span>
             <div>
@@ -307,7 +307,7 @@ export function SystemSettingsView() {
             <button
               onClick={handleTestEmail}
               disabled={testingEmail}
-              className="w-full min-h-[44px] py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-bold text-xs flex items-center justify-center gap-1.5 shadow-sm disabled:opacity-50 active:scale-95 transition-all"
+              className="w-full min-h-[44px] py-2.5 rounded-full bg-sky-600 hover:bg-sky-700 text-white font-bold text-xs flex items-center justify-center gap-1.5 shadow-sm disabled:opacity-50 active:scale-95 transition-all"
             >
               {testingEmail ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Send className="w-3.5 h-3.5" />}
               Kirim Email Uji Coba Resend

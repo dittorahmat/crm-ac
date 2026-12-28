@@ -119,15 +119,15 @@ export function BarcodePrintView() {
     <div className="space-y-8">
       <style>{`@media print { @page { size: ${pageSizeCss}; margin: 0 !important; } }`}</style>
       {/* Control Panel (Hidden when printing) */}
-      <section className="no-print bg-white border border-slate-200 rounded-3xl p-6 sm:p-8 space-y-6 shadow-sm">
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-slate-200">
+      <section className="no-print bg-white border border-sky-200/70 rounded-3xl p-6 sm:p-8 space-y-6 shadow-sm">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-sky-100">
           <div>
-            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-semibold bg-blue-50 text-blue-700 border border-blue-200 mb-2">
+            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-semibold bg-sky-50 text-sky-700 border border-sky-200 mb-2">
               <Sparkles className="w-3.5 h-3.5" />
               <span>Die-Cut Label Calibration Engine</span>
             </div>
             <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-slate-900 flex items-center gap-2">
-              <QrCode className="w-6 h-6 text-blue-600" />
+              <QrCode className="w-6 h-6 text-sky-600" />
               Generator & Cetak Label QR Code
             </h1>
             <p className="text-xs sm:text-sm text-slate-500 mt-1">
@@ -136,7 +136,7 @@ export function BarcodePrintView() {
           </div>
           <button
             onClick={handlePrint}
-            className="inline-flex items-center gap-2 px-6 py-3 rounded-2xl bg-blue-600 hover:bg-blue-700 text-white font-extrabold text-xs transition-all shadow-sm interactive-button shrink-0"
+            className="inline-flex items-center gap-2 px-6 py-3 rounded-full bg-slate-900 hover:bg-slate-800 text-white font-extrabold text-xs transition-all shadow-sm interactive-button shrink-0"
           >
             <Printer className="w-4 h-4" />
             Cetak Label Fisik (Ctrl + P)
@@ -158,8 +158,8 @@ export function BarcodePrintView() {
                   onClick={() => setPaperSize(size)}
                   className={`min-h-[48px] px-2 py-2.5 rounded-2xl border text-center transition-all interactive-card ${
                     paperSize === size
-                      ? "bg-blue-50/80 border-blue-400 text-blue-950 shadow-sm"
-                      : "bg-slate-50 border-slate-200 text-slate-600 hover:border-slate-300"
+                      ? "bg-sky-50/90 border-sky-400 text-sky-950 shadow-sm"
+                      : "bg-slate-50 border-slate-200 text-slate-600 hover:border-sky-200"
                   }`}
                 >
                   <div className="text-xs font-extrabold text-slate-900">
@@ -184,7 +184,7 @@ export function BarcodePrintView() {
                     max={1000}
                     value={customWidthMm}
                     onChange={(e) => setCustomWidthMm(Number(e.target.value) || 297)}
-                    className="w-full px-2.5 py-1.5 text-xs font-mono bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:border-blue-500"
+                    className="w-full px-2.5 py-1.5 text-xs font-mono bg-slate-50 border border-sky-200/80 rounded-xl focus:outline-none focus:border-sky-600"
                   />
                 </div>
                 <div>
@@ -198,7 +198,7 @@ export function BarcodePrintView() {
                     max={1000}
                     value={customHeightMm}
                     onChange={(e) => setCustomHeightMm(Number(e.target.value) || 420)}
-                    className="w-full px-2.5 py-1.5 text-xs font-mono bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:border-blue-500"
+                    className="w-full px-2.5 py-1.5 text-xs font-mono bg-slate-50 border border-sky-200/80 rounded-xl focus:outline-none focus:border-sky-600"
                   />
                 </div>
               </div>
@@ -216,8 +216,8 @@ export function BarcodePrintView() {
                 onClick={() => setTemplate("COMPACT")}
                 className={`min-h-[48px] p-3.5 rounded-2xl border text-left transition-all interactive-card ${
                   template === "COMPACT"
-                    ? "bg-blue-50/80 border-blue-400 text-blue-950 shadow-sm"
-                    : "bg-slate-50 border-slate-200 text-slate-600 hover:border-slate-300"
+                    ? "bg-sky-50/90 border-sky-400 text-sky-950 shadow-sm"
+                    : "bg-slate-50 border-slate-200 text-slate-600 hover:border-sky-200"
                 }`}
               >
                 <div className="text-sm font-extrabold text-slate-900">Compact</div>
@@ -229,8 +229,8 @@ export function BarcodePrintView() {
                 onClick={() => setTemplate("STANDARD")}
                 className={`min-h-[48px] p-3.5 rounded-2xl border text-left transition-all interactive-card ${
                   template === "STANDARD"
-                    ? "bg-blue-50/80 border-blue-400 text-blue-950 shadow-sm"
-                    : "bg-slate-50 border-slate-200 text-slate-600 hover:border-slate-300"
+                    ? "bg-sky-50/90 border-sky-400 text-sky-950 shadow-sm"
+                    : "bg-slate-50 border-slate-200 text-slate-600 hover:border-sky-200"
                 }`}
               >
                 <div className="text-sm font-extrabold text-slate-900">Standard</div>
@@ -243,7 +243,7 @@ export function BarcodePrintView() {
           <div className="space-y-2">
             <label className="block text-xs font-bold text-slate-700 flex items-center justify-between">
               <span>Mulai Cetak dari Stiker Ke-</span>
-              <span className="text-blue-600 font-mono text-sm font-extrabold">#{startOffset + 1}</span>
+              <span className="text-sky-600 font-mono text-sm font-extrabold">#{startOffset + 1}</span>
             </label>
             <input
               type="range"
@@ -251,10 +251,10 @@ export function BarcodePrintView() {
               max={totalSlots - 1}
               value={startOffset}
               onChange={(e) => setStartOffset(parseInt(e.target.value))}
-              className="w-full accent-blue-600 cursor-pointer h-2 bg-slate-200 rounded-lg"
+              className="w-full accent-sky-600 cursor-pointer h-2 bg-slate-200 rounded-lg"
             />
             <p className="text-[11px] text-slate-500 flex items-center gap-1.5 pt-1">
-              <Info className="w-3.5 h-3.5 text-blue-600 shrink-0" />
+              <Info className="w-3.5 h-3.5 text-sky-600 shrink-0" />
               Menghemat kertas dengan melewati kotak stiker yang sudah terpakai sebelumnya.
             </p>
           </div>
@@ -274,7 +274,7 @@ export function BarcodePrintView() {
                     className="flex items-center gap-2.5 p-2 rounded-xl bg-slate-50 border border-slate-200 cursor-pointer text-xs hover:border-slate-300 transition-all"
                   >
                     {checked ? (
-                      <CheckSquare className="w-4 h-4 text-blue-600" />
+                      <CheckSquare className="w-4 h-4 text-sky-600" />
                     ) : (
                       <Square className="w-4 h-4 text-slate-400" />
                     )}
@@ -289,18 +289,18 @@ export function BarcodePrintView() {
       </section>
 
       {/* Realistic Physical Sheet Preview (Paper Tabletop Simulation) */}
-      <section className="bg-white border border-slate-200 rounded-3xl p-6 sm:p-10 overflow-x-auto shadow-sm">
-        <div className="no-print flex items-center justify-between pb-6 border-b border-slate-200">
+      <section className="bg-white border border-sky-200/70 rounded-3xl p-6 sm:p-10 overflow-x-auto shadow-sm">
+        <div className="no-print flex items-center justify-between pb-6 border-b border-sky-100">
           <div>
             <h2 className="text-base font-bold text-slate-900 flex items-center gap-2">
-              <Layers className="w-4 h-4 text-blue-600" />
+              <Layers className="w-4 h-4 text-sky-600" />
               Pratinjau Lembar Label QR Code — {paperSizeLabel}
             </h2>
             <p className="text-xs text-slate-500 mt-0.5">
               Kotak bergaris putus-putus menunjukkan stiker kosong yang dilewati sesuai offset yang Anda atur.
             </p>
           </div>
-          <span className="text-xs font-mono font-bold text-blue-600 bg-blue-50 px-3 py-1 rounded-full border border-blue-200">
+          <span className="text-xs font-mono font-bold text-sky-700 bg-sky-50 px-3 py-1 rounded-full border border-sky-200">
             {selectedUnits.length} Stiker Aktif
           </span>
         </div>

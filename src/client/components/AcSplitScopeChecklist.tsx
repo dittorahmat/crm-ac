@@ -83,10 +83,10 @@ export function AcSplitScopeChecklist({
   };
 
   return (
-    <section className="rounded-xl border border-slate-200 bg-white p-4 sm:p-5 shadow-sm space-y-4">
+    <section className="rounded-xl border border-sky-200/70 bg-white p-4 sm:p-5 shadow-sm space-y-4">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div className="flex items-center gap-2.5">
-          <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-blue-50 text-blue-600">
+          <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-sky-50 border border-sky-200 text-sky-600">
             <ClipboardCheck className="h-5 w-5" />
           </div>
           <div>
@@ -111,7 +111,7 @@ export function AcSplitScopeChecklist({
               {saveMessage}
             </span>
           )}
-          <span className="inline-flex items-center rounded-full bg-blue-50 px-2.5 py-1 text-xs font-semibold text-blue-700 whitespace-nowrap shrink-0">
+          <span className="inline-flex items-center rounded-full bg-sky-50 border border-sky-200 px-2.5 py-1 text-xs font-semibold text-sky-700 whitespace-nowrap shrink-0">
             {completedCount} / {AC_SPLIT_SCOPE_ITEMS.length} Selesai
           </span>
         </div>
@@ -119,7 +119,7 @@ export function AcSplitScopeChecklist({
 
       {loading ? (
         <div className="flex items-center justify-center py-6 text-sm text-slate-500 gap-2">
-          <Loader2 className="h-4 w-4 animate-spin text-blue-600" />
+          <Loader2 className="h-4 w-4 animate-spin text-sky-600" />
           Memuat checklist pekerjaan...
         </div>
       ) : (

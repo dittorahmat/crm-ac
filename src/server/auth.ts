@@ -9,6 +9,7 @@ export function createAuth(db: DrizzleD1Database<typeof schema>) {
       "http://127.0.0.1:5173",
       "http://localhost:5173",
       "http://127.0.0.1:8787",
+      "https://crm-ac.tech1solusi.workers.dev",
     ],
     database: drizzleAdapter(db, {
       provider: "sqlite",

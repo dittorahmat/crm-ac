@@ -45,7 +45,7 @@ export function PrintableServiceReportModal({
             <button
               type="button"
               onClick={() => window.print()}
-              className="min-h-[44px] px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold flex items-center gap-2"
+              className="min-h-[44px] px-4 py-2 rounded-full bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold flex items-center gap-2"
             >
               <Printer className="w-4 h-4" />
               Cetak / Print
@@ -153,7 +153,7 @@ export function PrintableServiceReportModal({
             <h4 className="font-bold text-slate-900">
               Customer Performance Evaluation
             </h4>
-            <span className="px-2.5 py-0.5 rounded-full bg-blue-50 text-blue-700 font-bold">
+            <span className="px-2.5 py-0.5 rounded-full bg-sky-50 text-sky-700 border border-sky-200 font-bold">
               Score: {report.evaluationScore} / 10
             </span>
           </div>

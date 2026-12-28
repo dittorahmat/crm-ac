@@ -55,7 +55,7 @@ export function ACUnitDetailView({ assetTag, onBack }: ACUnitDetailProps) {
       <div className="space-y-6">
         <button
           onClick={onBack}
-          className="inline-flex items-center gap-2 text-xs font-bold text-slate-600 hover:text-blue-600 transition-colors"
+          className="inline-flex items-center gap-2 text-xs font-bold text-slate-600 hover:text-sky-600 transition-colors"
         >
           <ArrowLeft className="w-4 h-4" />
           Kembali ke Daftar Aset
@@ -92,7 +92,7 @@ export function ACUnitDetailView({ assetTag, onBack }: ACUnitDetailProps) {
         installDate: "15 Januari 2024",
         serviceIntervalMonths: liveData.unit.serviceIntervalMonths || 3,
         status: liveData.unit.status || "active",
-        photoUrl: "https://images.unsplash.com/photo-1621905252507-b35492cc74b4?auto=format&fit=crop&w=800&q=80",
+        photoUrl: "/images/ac-hero.jpg",
         lastCondition: {
           healthScore: 96,
           conditionText: "Kondisi Prima (Bersih & Dingin Normal)",
@@ -157,7 +157,7 @@ export function ACUnitDetailView({ assetTag, onBack }: ACUnitDetailProps) {
         installDate: "15 Januari 2024",
         serviceIntervalMonths: 1,
         status: "active",
-        photoUrl: "https://images.unsplash.com/photo-1621905252507-b35492cc74b4?auto=format&fit=crop&w=800&q=80",
+        photoUrl: "/images/ac-hero.jpg",
         lastCondition: {
           healthScore: 96,
           conditionText: "Kondisi Prima (Bersih & Dingin Normal)",
@@ -198,29 +198,29 @@ export function ACUnitDetailView({ assetTag, onBack }: ACUnitDetailProps) {
   return (
     <div className="space-y-8">
       {/* Top Bar Navigation */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-slate-200">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-sky-100">
         <button
           onClick={onBack}
-          className="inline-flex items-center gap-2 text-xs font-bold text-slate-700 hover:text-blue-600 transition-colors interactive-button min-h-[44px] py-2"
+          className="inline-flex items-center gap-2 text-xs font-bold text-slate-700 hover:text-sky-600 transition-colors interactive-button min-h-[44px] py-2"
         >
           <ArrowLeft className="w-4 h-4" />
           <span>Kembali ke Daftar Aset</span>
         </button>
         <span className="text-[11px] sm:text-xs text-slate-500 font-mono flex items-center gap-1.5">
-          <Sparkles className="w-3.5 h-3.5 text-blue-600 shrink-0" />
+          <Sparkles className="w-3.5 h-3.5 text-sky-600 shrink-0" />
           <span className="truncate">KoolSync Verified Digital Passport</span>
         </span>
       </div>
 
       {/* Tab Switcher */}
-      <div className="flex items-center gap-2 border-b border-slate-200 pb-3 overflow-x-auto">
+      <div className="flex items-center gap-2 border-b border-sky-100 pb-3 overflow-x-auto">
         <button
           type="button"
           onClick={() => setActiveTab("passport")}
-          className={`min-h-[48px] px-4 py-2 rounded-xl text-xs sm:text-sm font-bold transition-colors whitespace-nowrap shrink-0 ${
+          className={`min-h-[48px] px-4 py-2 rounded-full text-xs sm:text-sm font-bold transition-colors whitespace-nowrap shrink-0 ${
             activeTab === "passport"
-              ? "bg-blue-600 text-white shadow-sm"
-              : "bg-white text-slate-600 border border-slate-200 hover:bg-slate-50"
+              ? "bg-sky-600 text-white shadow-sm"
+              : "bg-white text-slate-600 border border-sky-200/80 hover:bg-sky-50/60"
           }`}
         >
           Paspor Unit
@@ -228,10 +228,10 @@ export function ACUnitDetailView({ assetTag, onBack }: ACUnitDetailProps) {
         <button
           type="button"
           onClick={() => setActiveTab("audit_trail")}
-          className={`min-h-[48px] px-4 py-2 rounded-xl text-xs sm:text-sm font-bold transition-colors inline-flex items-center gap-2 whitespace-nowrap shrink-0 ${
+          className={`min-h-[48px] px-4 py-2 rounded-full text-xs sm:text-sm font-bold transition-colors inline-flex items-center gap-2 whitespace-nowrap shrink-0 ${
             activeTab === "audit_trail"
-              ? "bg-blue-600 text-white shadow-sm"
-              : "bg-white text-slate-600 border border-slate-200 hover:bg-slate-50"
+              ? "bg-sky-600 text-white shadow-sm"
+              : "bg-white text-slate-600 border border-sky-200/80 hover:bg-sky-50/60"
           }`}
         >
           <History className="w-4 h-4" />
@@ -251,12 +251,12 @@ export function ACUnitDetailView({ assetTag, onBack }: ACUnitDetailProps) {
         <>
 
       {/* Main Asset Header Passport */}
-      <section className="bg-white border border-slate-200 rounded-3xl p-6 sm:p-10 shadow-sm relative overflow-hidden">
+      <section className="bg-white border border-sky-200/70 rounded-3xl p-6 sm:p-10 shadow-sm relative overflow-hidden">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
           {/* Left Column: Details */}
           <div className="lg:col-span-8 space-y-6">
             <div className="flex flex-wrap items-center gap-3">
-              <span className="text-base font-mono font-extrabold px-3.5 py-1 rounded-xl bg-blue-50 text-blue-700 border border-blue-200">
+              <span className="text-base font-mono font-extrabold px-3.5 py-1 rounded-xl bg-sky-50 text-sky-700 border border-sky-200">
                 {unit.assetTag}
               </span>
               <span className="px-3.5 py-1 rounded-xl text-xs font-bold bg-emerald-50 text-emerald-700 border border-emerald-200 flex items-center gap-1.5">
@@ -275,14 +275,14 @@ export function ACUnitDetailView({ assetTag, onBack }: ACUnitDetailProps) {
               <p className="text-sm text-slate-500 mt-2 font-mono">
                 Model: <strong className="text-slate-700">{unit.modelNumber}</strong> • Serial:{" "}
                 <strong className="text-slate-700">{unit.serialNumber}</strong> • Tipe:{" "}
-                <span className="text-blue-600 font-medium">{unit.acType}</span>
+                <span className="text-sky-600 font-medium">{unit.acType}</span>
               </p>
             </div>
 
             {/* Customer & Location Cards */}
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 text-xs">
               <div className="p-4 rounded-2xl bg-slate-50 border border-slate-200 space-y-1.5">
-                <span className="text-[10px] text-blue-600 font-extrabold uppercase tracking-wider flex items-center gap-1.5">
+                <span className="text-[10px] text-sky-600 font-extrabold uppercase tracking-wider flex items-center gap-1.5">
                   <Building2 className="w-3.5 h-3.5" />
                   Customer Korporat
                 </span>
@@ -291,7 +291,7 @@ export function ACUnitDetailView({ assetTag, onBack }: ACUnitDetailProps) {
               </div>
 
               <div className="p-4 rounded-2xl bg-slate-50 border border-slate-200 space-y-1.5">
-                <span className="text-[10px] text-blue-600 font-extrabold uppercase tracking-wider flex items-center gap-1.5">
+                <span className="text-[10px] text-sky-600 font-extrabold uppercase tracking-wider flex items-center gap-1.5">
                   <MapPin className="w-3.5 h-3.5" />
                   Penempatan Fisik Gedung
                 </span>
@@ -325,7 +325,7 @@ export function ACUnitDetailView({ assetTag, onBack }: ACUnitDetailProps) {
                 <span className="text-[10px] uppercase font-bold text-slate-500 tracking-wider block">
                   Tagging Barcode Fisik
                 </span>
-                <p className="text-xs font-mono font-bold text-blue-600 mt-1 truncate">
+                <p className="text-xs font-mono font-bold text-sky-600 mt-1 truncate">
                   {unit.assetTag}
                 </p>
                 <span className="text-[10px] text-slate-500 block mt-0.5">
@@ -338,11 +338,11 @@ export function ACUnitDetailView({ assetTag, onBack }: ACUnitDetailProps) {
       </section>
 
       {/* Real-time Last Known Condition */}
-      <section className="bg-white border border-slate-200 rounded-3xl p-6 sm:p-8 space-y-5 shadow-sm">
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 border-b border-slate-200">
+      <section className="bg-white border border-sky-200/70 rounded-3xl p-6 sm:p-8 space-y-5 shadow-sm">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 border-b border-sky-100">
           <div>
             <h2 className="text-base font-bold text-slate-900 flex items-center gap-2">
-              <ShieldCheck className="w-5 h-5 text-blue-600" />
+              <ShieldCheck className="w-5 h-5 text-sky-600" />
               Diagnosa & Telemetri Terakhir Unit
             </h2>
             <p className="text-xs text-slate-500 mt-0.5">
@@ -357,7 +357,7 @@ export function ACUnitDetailView({ assetTag, onBack }: ACUnitDetailProps) {
         {/* Telemetry Grid */}
         <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
           <div className="p-4 rounded-2xl bg-slate-50 border border-slate-200 interactive-card space-y-1.5">
-            <div className="flex items-center gap-2 text-xs text-blue-600 font-bold">
+            <div className="flex items-center gap-2 text-xs text-sky-600 font-bold">
               <Gauge className="w-4 h-4" />
               Tekanan Freon
             </div>
@@ -375,7 +375,7 @@ export function ACUnitDetailView({ assetTag, onBack }: ACUnitDetailProps) {
           </div>
 
           <div className="p-4 rounded-2xl bg-slate-50 border border-slate-200 interactive-card space-y-1.5">
-            <div className="flex items-center gap-2 text-xs text-indigo-600 font-bold">
+            <div className="flex items-center gap-2 text-xs text-blue-600 font-bold">
               <Thermometer className="w-4 h-4" />
               Suhu Hembusan
             </div>
@@ -389,40 +389,40 @@ export function ACUnitDetailView({ assetTag, onBack }: ACUnitDetailProps) {
               Jadwal Servis Berikutnya
             </div>
             <p className="text-lg font-extrabold text-slate-900 font-mono">{unit.lastCondition.nextDueDate}</p>
-            <p className="text-[11px] text-blue-600 font-medium">WhatsApp Reminder Aktif</p>
+            <p className="text-[11px] text-sky-600 font-medium">WhatsApp Reminder Aktif</p>
           </div>
         </div>
       </section>
 
       {/* Complete Historical Service Audit Trail */}
-      <section className="bg-white border border-slate-200 rounded-3xl p-6 sm:p-8 space-y-6 shadow-sm">
-        <div className="flex items-center justify-between pb-4 border-b border-slate-200">
+      <section className="bg-white border border-sky-200/70 rounded-3xl p-6 sm:p-8 space-y-6 shadow-sm">
+        <div className="flex items-center justify-between pb-4 border-b border-sky-100">
           <div>
             <h2 className="text-base font-bold text-slate-900 flex items-center gap-2">
-              <History className="w-5 h-5 text-blue-600" />
+              <History className="w-5 h-5 text-sky-600" />
               Riwayat Perbaikan & Perawatan Lengkap (Service History)
             </h2>
             <p className="text-xs text-slate-500 mt-0.5">
               Seluruh rekam jejak pengerjaan teknisi, penggantian suku cadang, foto bukti, dan tanda tangan PIC untuk unit ini
             </p>
           </div>
-          <span className="text-xs text-blue-700 font-bold font-mono bg-blue-50 px-3 py-1 rounded-full border border-blue-200">
+          <span className="text-xs text-sky-700 font-bold font-mono bg-sky-50 px-3 py-1 rounded-full border border-sky-200">
             {unit.serviceHistory.length} Riwayat Tercatat
           </span>
         </div>
 
         {/* Timeline Items */}
-        <div className="space-y-6 relative before:absolute before:inset-0 before:left-5 before:w-0.5 before:bg-slate-200">
+        <div className="space-y-6 relative before:absolute before:inset-0 before:left-5 before:w-0.5 before:bg-sky-200">
           {unit.serviceHistory.map((history: any) => (
             <div key={history.orderNumber} className="relative flex items-start gap-4">
-              <div className="h-10 w-10 rounded-2xl bg-blue-50 border-2 border-blue-500 text-blue-600 flex items-center justify-center shrink-0 z-10 shadow-sm">
+              <div className="h-10 w-10 rounded-2xl bg-sky-50 border-2 border-sky-600 text-sky-600 flex items-center justify-center shrink-0 z-10 shadow-sm">
                 <Wrench className="w-4 h-4" />
               </div>
 
               <div className="flex-1 bg-slate-50 border border-slate-200 rounded-2xl p-6 space-y-4 interactive-card">
                 <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
                   <div className="flex items-center gap-3">
-                    <span className="text-xs font-mono font-bold px-2.5 py-1 rounded-lg bg-blue-100 text-blue-800 border border-blue-200">
+                    <span className="text-xs font-mono font-bold px-2.5 py-1 rounded-lg bg-sky-50 text-sky-700 border border-sky-200">
                       {history.orderNumber}
                     </span>
                     <span className="text-base font-extrabold text-slate-900">{history.action}</span>
@@ -441,7 +441,7 @@ export function ACUnitDetailView({ assetTag, onBack }: ACUnitDetailProps) {
                 <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 text-xs font-mono">
                   <div className="p-3 rounded-xl bg-white border border-slate-200">
                     <span className="text-[10px] text-slate-500 block uppercase">Freon Tekanan</span>
-                    <span className="font-bold text-blue-700">{history.measurements.afterPsi}</span>
+                    <span className="font-bold text-sky-700">{history.measurements.afterPsi}</span>
                   </div>
                   <div className="p-3 rounded-xl bg-white border border-slate-200">
                     <span className="text-[10px] text-slate-500 block uppercase">Beban Ampere</span>
@@ -449,7 +449,7 @@ export function ACUnitDetailView({ assetTag, onBack }: ACUnitDetailProps) {
                   </div>
                   <div className="p-3 rounded-xl bg-white border border-slate-200">
                     <span className="text-[10px] text-slate-500 block uppercase">Suhu Output</span>
-                    <span className="font-bold text-indigo-700">{history.measurements.temp}</span>
+                    <span className="font-bold text-blue-700">{history.measurements.temp}</span>
                   </div>
                   <div className="p-3 rounded-xl bg-white border border-slate-200">
                     <span className="text-[10px] text-slate-500 block uppercase">Validasi PIC</span>

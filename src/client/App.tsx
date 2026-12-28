@@ -28,7 +28,7 @@ import {
   User,
   Menu,
   X,
-  Snowflake,
+  Fan,
   ShieldAlert,
   Sparkles
 } from "lucide-react";
@@ -104,20 +104,20 @@ export function App() {
   return (
     <div className="min-h-screen flex flex-col md:flex-row bg-slate-50 text-slate-900">
       {/* Mobile Topbar */}
-      <header className="md:hidden airy-mesh-bg border-b border-slate-200/80 p-4 flex items-center justify-between no-print sticky top-0 z-40 shadow-sm">
+      <header className="md:hidden sky-cloud-backdrop border-b border-sky-300/60 p-4 flex items-center justify-between no-print sticky top-0 z-40 shadow-sm text-white">
         <div className="flex items-center gap-2.5">
-          <div className="h-9 w-9 rounded-xl bg-white/85 backdrop-blur-sm border border-blue-200/80 flex items-center justify-center text-blue-600 shadow-sm">
-            <Snowflake className="w-5 h-5" />
+          <div className="h-9 w-9 rounded-xl bg-white/95 backdrop-blur-sm border border-white/70 flex items-center justify-center text-sky-600 shadow-sm">
+            <Fan className="w-5 h-5" />
           </div>
           <div>
-            <span className="font-bold tracking-tight text-slate-900 block text-sm">KoolSync Enterprise</span>
-            <span className="text-[10px] text-blue-700 font-semibold">B2B Commercial AC Service</span>
+            <span className="font-bold tracking-tight text-white block text-sm">KoolSync Enterprise</span>
+            <span className="text-[10px] text-sky-100 font-semibold">B2B Commercial AC Service</span>
           </div>
         </div>
         <button
           onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
           aria-label={mobileMenuOpen ? "Tutup menu" : "Buka menu navigasi"}
-          className="min-w-[44px] min-h-[44px] p-2.5 rounded-xl bg-white/85 backdrop-blur-sm border border-slate-200/80 text-slate-700 hover:text-slate-900 flex items-center justify-center active:scale-95 transition-all shadow-sm"
+          className="min-w-[44px] min-h-[44px] p-2.5 rounded-full bg-white text-slate-900 hover:bg-sky-50 flex items-center justify-center active:scale-95 transition-all shadow-sm"
         >
           {mobileMenuOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
         </button>
@@ -138,33 +138,33 @@ export function App() {
       <aside
         className={`${
           mobileMenuOpen ? "fixed inset-y-0 left-0 z-50 shadow-2xl flex" : "hidden"
-        } md:sticky md:top-0 md:h-screen md:flex md:shadow-none w-72 bg-white border-r border-slate-200 flex-col shrink-0 no-print`}
+        } md:sticky md:top-0 md:h-screen md:flex md:shadow-none w-72 bg-white border-r border-sky-200/80 flex-col shrink-0 no-print`}
       >
-        <div className="p-6 border-b border-slate-100 flex items-center justify-between">
+        <div className="p-6 border-b border-sky-100 flex items-center justify-between">
           <div className="flex items-center gap-3">
-            <div className="h-10 w-10 rounded-2xl bg-blue-50 border border-blue-200 flex items-center justify-center text-blue-600 shadow-sm">
-              <Snowflake className="w-5 h-5" />
+            <div className="h-10 w-10 rounded-2xl bg-sky-50 border border-sky-200 flex items-center justify-center text-sky-600 shadow-sm">
+              <Fan className="w-5 h-5" />
             </div>
             <div>
               <h1 className="text-base font-extrabold tracking-tight text-slate-900 leading-tight">
                 KoolSync
               </h1>
-              <p className="text-[11px] text-blue-600 font-bold tracking-wide uppercase">Commercial AC CRM</p>
+              <p className="text-[11px] text-sky-600 font-bold tracking-wide uppercase">Commercial AC CRM</p>
             </div>
           </div>
           {/* Close button for mobile drawer */}
           <button
             onClick={() => setMobileMenuOpen(false)}
             aria-label="Tutup menu navigasi"
-            className="md:hidden min-w-[44px] min-h-[44px] p-2 rounded-xl text-slate-500 hover:text-slate-800 hover:bg-slate-100 flex items-center justify-center transition-colors"
+            className="md:hidden min-w-[44px] min-h-[44px] p-2 rounded-xl text-slate-500 hover:text-sky-700 hover:bg-sky-50 flex items-center justify-center transition-colors"
           >
             <X className="w-5 h-5" />
           </button>
         </div>
 
         {/* User Card */}
-        <div className="p-4 mx-4 my-3 bg-slate-50 rounded-2xl border border-slate-200 flex items-center gap-3">
-          <div className="h-9 w-9 rounded-xl bg-white border border-slate-200 flex items-center justify-center text-slate-600 shadow-sm">
+        <div className="p-4 mx-4 my-3 bg-sky-50/60 rounded-2xl border border-sky-200/70 flex items-center gap-3">
+          <div className="h-9 w-9 rounded-xl bg-white border border-sky-200/80 flex items-center justify-center text-sky-600 shadow-sm">
             <User className="w-4 h-4" />
           </div>
           <div className="overflow-hidden flex-1">
@@ -193,8 +193,8 @@ export function App() {
                 }}
                 className={`w-full flex items-center gap-3 px-3.5 py-3 rounded-xl text-xs font-semibold transition-all interactive-button ${
                   active
-                    ? "bg-blue-600 text-white font-bold shadow-sm shadow-blue-500/20"
-                    : "text-slate-600 hover:text-slate-900 hover:bg-slate-100"
+                    ? "bg-gradient-to-r from-sky-600 to-blue-600 text-white font-bold shadow-sm shadow-sky-600/20"
+                    : "text-slate-600 hover:text-sky-900 hover:bg-sky-50/80"
                 }`}
               >
                 <Icon className={`w-4 h-4 shrink-0 ${active ? "text-white stroke-[2.5]" : "text-slate-500"}`} />
@@ -205,9 +205,9 @@ export function App() {
         </nav>
 
         {/* Bottom Barcode Quick Scan Action */}
-        <div className="p-4 mx-4 mb-3 bg-blue-50/60 border border-blue-100 rounded-2xl space-y-2">
-          <div className="flex items-center gap-1.5 text-[10px] font-bold text-blue-700 uppercase tracking-wider">
-            <Sparkles className="w-3.5 h-3.5 text-blue-600" />
+        <div className="p-4 mx-4 mb-3 bg-sky-50/80 border border-sky-200/80 rounded-2xl space-y-2">
+          <div className="flex items-center gap-1.5 text-[10px] font-bold text-sky-700 uppercase tracking-wider">
+            <Sparkles className="w-3.5 h-3.5 text-sky-600" />
             <span>Digital Asset Passport</span>
           </div>
           <button
@@ -215,21 +215,21 @@ export function App() {
               setShowScanModal(true);
               setMobileMenuOpen(false);
             }}
-            className="w-full min-h-[44px] flex items-center justify-center gap-2 px-3 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 border border-blue-700 text-xs font-bold text-white interactive-button transition-all shadow-sm"
+            className="w-full min-h-[44px] flex items-center justify-center gap-2 px-3 py-2.5 rounded-full bg-slate-900 hover:bg-slate-800 text-xs font-bold text-white interactive-button transition-all shadow-sm"
           >
-            <QrCode className="w-4 h-4" />
+            <QrCode className="w-4 h-4 text-sky-300" />
             <span>Pindai Barcode / QR AC</span>
           </button>
         </div>
 
         {/* Bottom Logout */}
-        <div className="p-4 border-t border-slate-100">
+        <div className="p-4 border-t border-sky-100">
           <button
             onClick={() => {
               setMobileMenuOpen(false);
               setUser(null);
             }}
-            className="w-full min-h-[44px] flex items-center gap-3 px-3 py-2.5 rounded-xl text-xs font-medium text-slate-500 hover:text-red-600 hover:bg-red-50 transition-colors"
+            className="w-full min-h-[44px] flex items-center gap-3 px-3 py-2.5 rounded-xl text-xs font-medium text-slate-600 hover:text-red-700 hover:bg-red-50 transition-colors"
           >
             <LogOut className="w-4 h-4" />
             <span>Keluar Sistem</span>
@@ -251,24 +251,24 @@ export function App() {
 
       {/* Semantic Main Content Area */}
       <div className="flex-1 flex flex-col min-w-0 bg-slate-50 min-h-screen">
-        {/* Desktop Airy Mesh Topbar */}
-        <header className="hidden md:flex airy-mesh-bg border-b border-slate-200/80 px-6 lg:px-10 py-3 items-center justify-between sticky top-0 z-30 no-print">
+        {/* Desktop Sky-Blue Cloud Topbar (Revolut-inspired luminous header) */}
+        <header className="hidden md:flex sky-cloud-backdrop border-b border-sky-300/60 px-6 lg:px-10 py-3 items-center justify-between sticky top-0 z-30 no-print text-white shadow-sm">
           <div className="flex items-center gap-3">
-            <span className="text-sm font-bold text-slate-900 tracking-tight">
+            <span className="text-sm font-bold text-white tracking-tight">
               {navItems.find((n) => n.id === activeTab)?.label || "Detail Unit AC"}
             </span>
-            <span className="text-slate-300">•</span>
-            <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-white/80 backdrop-blur-sm border border-slate-200/80 text-slate-700 shadow-sm">
-              <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
+            <span className="text-white/50">•</span>
+            <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-white/20 backdrop-blur-sm border border-white/35 text-white">
+              <span className="w-1.5 h-1.5 rounded-full bg-emerald-300 animate-pulse" />
               Sistem Aktif
             </span>
           </div>
           <div className="flex items-center gap-2.5">
             <button
               onClick={() => setShowScanModal(true)}
-              className="interactive-button inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-white/90 backdrop-blur-sm border border-slate-200/90 text-xs font-semibold text-slate-700 hover:text-blue-700 hover:border-blue-300 shadow-sm"
+              className="interactive-button inline-flex items-center gap-2 px-4 py-2 rounded-full bg-white text-xs font-bold text-slate-900 hover:bg-sky-50 shadow-sm"
             >
-              <QrCode className="w-4 h-4 text-blue-600" />
+              <QrCode className="w-4 h-4 text-sky-600" />
               <span>Scan Tag AC</span>
             </button>
           </div>
@@ -304,14 +304,14 @@ export function App() {
       {/* Persistent Role-Adaptive Bottom Navigation Bar for Mobile (Symmetrically Balanced Grid) */}
       <nav 
         aria-label="Navigasi Bawah Mobile" 
-        className="md:hidden fixed bottom-0 inset-x-0 bg-white/95 backdrop-blur-md border-t border-slate-200 z-40 px-2 py-1.5 grid grid-cols-5 items-center shadow-lg no-print"
+        className="md:hidden fixed bottom-0 inset-x-0 bg-white/95 backdrop-blur-md border-t border-sky-200/80 z-40 px-2 py-1.5 grid grid-cols-5 items-center shadow-lg no-print"
       >
         {mobileBottomVariant(currentRole) === "technician" ? (
           <>
             <button
               onClick={() => setActiveTab("service_flow")}
               className={`flex flex-col items-center justify-center gap-1 py-1 px-1 rounded-xl transition-colors ${
-                activeTab === "service_flow" ? "text-blue-600 font-bold" : "text-slate-500 hover:text-slate-900"
+                activeTab === "service_flow" ? "text-sky-600 font-bold" : "text-slate-500 hover:text-slate-900"
               }`}
             >
               <ClipboardCheck className={`w-5 h-5 ${activeTab === "service_flow" ? "stroke-[2.5]" : ""}`} />
@@ -321,7 +321,7 @@ export function App() {
             <button
               onClick={() => setActiveTab("schedules")}
               className={`flex flex-col items-center justify-center gap-1 py-1 px-1 rounded-xl transition-colors ${
-                activeTab === "schedules" ? "text-blue-600 font-bold" : "text-slate-500 hover:text-slate-900"
+                activeTab === "schedules" ? "text-sky-600 font-bold" : "text-slate-500 hover:text-slate-900"
               }`}
             >
               <CalendarClock className={`w-5 h-5 ${activeTab === "schedules" ? "stroke-[2.5]" : ""}`} />
@@ -333,7 +333,7 @@ export function App() {
               <button
                 onClick={() => setShowScanModal(true)}
                 aria-label="Pindai Barcode atau QR AC"
-                className="-mt-6 w-12 h-12 rounded-full bg-blue-600 hover:bg-blue-700 text-white shadow-md shadow-blue-500/30 border-2 border-white flex items-center justify-center interactive-button active:scale-95 transition-transform"
+                className="-mt-6 w-12 h-12 rounded-full bg-gradient-to-br from-sky-500 to-blue-600 hover:from-sky-600 hover:to-blue-700 text-white shadow-md shadow-sky-500/30 border-2 border-white flex items-center justify-center interactive-button active:scale-95 transition-transform"
               >
                 <QrCode className="w-6 h-6 stroke-[2.2]" />
               </button>
@@ -346,7 +346,7 @@ export function App() {
                 setMobileMenuOpen(false);
               }}
               className={`flex flex-col items-center justify-center gap-1 py-1 px-1 rounded-xl transition-colors ${
-                activeTab === "unit_detail" ? "text-blue-600 font-bold" : "text-slate-500 hover:text-slate-900"
+                activeTab === "unit_detail" ? "text-sky-600 font-bold" : "text-slate-500 hover:text-slate-900"
               }`}
             >
               <FileText className={`w-5 h-5 ${activeTab === "unit_detail" ? "stroke-[2.5]" : ""}`} />
@@ -366,7 +366,7 @@ export function App() {
             <button
               onClick={() => setActiveTab("dashboard")}
               className={`flex flex-col items-center justify-center gap-1 py-1 px-1 rounded-xl transition-colors ${
-                activeTab === "dashboard" ? "text-blue-600 font-bold" : "text-slate-500 hover:text-slate-900"
+                activeTab === "dashboard" ? "text-sky-600 font-bold" : "text-slate-500 hover:text-slate-900"
               }`}
             >
               <BarChart3 className={`w-5 h-5 ${activeTab === "dashboard" ? "stroke-[2.5]" : ""}`} />
@@ -376,7 +376,7 @@ export function App() {
             <button
               onClick={() => setActiveTab("schedules")}
               className={`flex flex-col items-center justify-center gap-1 py-1 px-1 rounded-xl transition-colors ${
-                activeTab === "schedules" ? "text-blue-600 font-bold" : "text-slate-500 hover:text-slate-900"
+                activeTab === "schedules" ? "text-sky-600 font-bold" : "text-slate-500 hover:text-slate-900"
               }`}
             >
               <CalendarClock className={`w-5 h-5 ${activeTab === "schedules" ? "stroke-[2.5]" : ""}`} />
@@ -388,7 +388,7 @@ export function App() {
               <button
                 onClick={() => setShowScanModal(true)}
                 aria-label="Pindai Barcode atau QR AC"
-                className="-mt-6 w-12 h-12 rounded-full bg-blue-600 hover:bg-blue-700 text-white shadow-md shadow-blue-500/30 border-2 border-white flex items-center justify-center interactive-button active:scale-95 transition-transform"
+                className="-mt-6 w-12 h-12 rounded-full bg-gradient-to-br from-sky-500 to-blue-600 hover:from-sky-600 hover:to-blue-700 text-white shadow-md shadow-sky-500/30 border-2 border-white flex items-center justify-center interactive-button active:scale-95 transition-transform"
               >
                 <QrCode className="w-6 h-6 stroke-[2.2]" />
               </button>
@@ -397,7 +397,7 @@ export function App() {
             <button
               onClick={() => setActiveTab("customers")}
               className={`flex flex-col items-center justify-center gap-1 py-1 px-1 rounded-xl transition-colors ${
-                activeTab === "customers" ? "text-blue-600 font-bold" : "text-slate-500 hover:text-slate-900"
+                activeTab === "customers" ? "text-sky-600 font-bold" : "text-slate-500 hover:text-slate-900"
               }`}
             >
               <Building2 className={`w-5 h-5 ${activeTab === "customers" ? "stroke-[2.5]" : ""}`} />

@@ -185,9 +185,9 @@ export function BarcodeScanModal({ isOpen, onClose, onSelectTag, userRole = "adm
     >
       <div className="bg-white border border-slate-200 rounded-3xl w-full max-w-lg overflow-hidden shadow-2xl flex flex-col max-h-[90vh]">
         {/* Modal Header */}
-        <div className="p-4 sm:p-5 border-b border-slate-100 flex items-center justify-between">
+        <div className="p-4 sm:p-5 border-b border-sky-100 flex items-center justify-between">
           <div className="flex items-center gap-2.5">
-            <div className="h-9 w-9 rounded-xl bg-blue-50 border border-blue-200 flex items-center justify-center text-blue-600 shrink-0">
+            <div className="h-9 w-9 rounded-xl bg-sky-50 border border-sky-200 flex items-center justify-center text-sky-600 shrink-0">
               <Camera className="w-5 h-5" />
             </div>
             <div>
@@ -225,7 +225,7 @@ export function BarcodeScanModal({ isOpen, onClose, onSelectTag, userRole = "adm
                 onClick={() => setActiveMode(mode)}
                 className={`min-h-[48px] py-2 px-1.5 sm:px-2 rounded-lg flex items-center justify-center gap-1 sm:gap-1.5 transition-all ${
                   activeMode === mode
-                    ? "bg-white text-blue-600 shadow-sm font-bold"
+                    ? "bg-white text-sky-700 shadow-sm font-bold border border-sky-200/80"
                     : "text-slate-600 hover:text-slate-900"
                 }`}
               >
@@ -246,8 +246,8 @@ export function BarcodeScanModal({ isOpen, onClose, onSelectTag, userRole = "adm
                 
                 {cameraScanning && (
                   <div className="absolute inset-0 pointer-events-none flex flex-col items-center justify-center p-6">
-                    <div className="w-48 h-48 border-2 border-dashed border-blue-400 rounded-2xl animate-pulse flex items-center justify-center bg-blue-500/5">
-                      <span className="text-[11px] font-mono text-blue-200 bg-slate-950/70 px-2 py-0.5 rounded-full border border-blue-400/40">
+                    <div className="w-48 h-48 border-2 border-dashed border-sky-400 rounded-2xl animate-pulse flex items-center justify-center bg-sky-500/5">
+                      <span className="text-[11px] font-mono text-sky-100 bg-slate-950/70 px-2 py-0.5 rounded-full border border-sky-400/40">
                         Posisikan QR di dalam kotak
                       </span>
                     </div>
@@ -260,7 +260,7 @@ export function BarcodeScanModal({ isOpen, onClose, onSelectTag, userRole = "adm
                     <p className="text-xs text-slate-300 font-medium leading-relaxed">{cameraError}</p>
                     <button
                       onClick={() => setActiveMode("picker")}
-                      className="px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold rounded-xl transition-all shadow-sm"
+                      className="px-4 py-2 bg-sky-600 hover:bg-sky-700 text-white text-xs font-bold rounded-full transition-all shadow-sm"
                     >
                       Buka Database AC
                     </button>
@@ -268,8 +268,8 @@ export function BarcodeScanModal({ isOpen, onClose, onSelectTag, userRole = "adm
                 )}
               </div>
 
-              <div className="p-3 bg-blue-50/70 border border-blue-200 rounded-xl flex items-center gap-2 text-xs text-blue-800">
-                <Sparkles className="w-4 h-4 text-blue-600 shrink-0" />
+              <div className="p-3 bg-sky-50/70 border border-sky-200 rounded-xl flex items-center gap-2 text-xs text-sky-900">
+                <Sparkles className="w-4 h-4 text-sky-600 shrink-0" />
                 <span>
                   Hasil scan otomatis mendeteksi URL paspor aset (misal: <code>https://.../ac/AC-MSF-SRV-01</code>) dan mengarahkan langsung ke sistem {userRole === "technician" ? "Pengerjaan Servis Lapangan" : "Paspor Aset"}.
                 </span>
@@ -285,7 +285,7 @@ export function BarcodeScanModal({ isOpen, onClose, onSelectTag, userRole = "adm
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
                   placeholder="Cari Asset Tag, Pelanggan, atau Ruang..."
-                  className="w-full pl-10 pr-4 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs text-slate-900 focus:outline-none focus:border-blue-500 focus:bg-white transition-all"
+                  className="w-full pl-10 pr-4 py-2 bg-slate-50 border border-sky-200/80 rounded-xl text-xs text-slate-900 focus:outline-none focus:border-sky-600 focus:bg-white transition-all"
                 />
               </div>
 
@@ -303,11 +303,11 @@ export function BarcodeScanModal({ isOpen, onClose, onSelectTag, userRole = "adm
                         onSelectTag(unit.assetTag);
                         onClose();
                       }}
-                      className="p-3 bg-slate-50 hover:bg-blue-50/60 border border-slate-200 hover:border-blue-200 rounded-xl transition-all cursor-pointer flex items-center justify-between group interactive-card"
+                      className="p-3 bg-slate-50 hover:bg-sky-50/60 border border-slate-200 hover:border-sky-200 rounded-xl transition-all cursor-pointer flex items-center justify-between group interactive-card"
                     >
                       <div className="space-y-1">
                         <div className="flex items-center gap-2">
-                          <span className="font-mono font-bold text-xs text-blue-700 bg-blue-100/60 px-2 py-0.5 rounded">
+                          <span className="font-mono font-bold text-xs text-sky-700 bg-sky-50 border border-sky-200 px-2 py-0.5 rounded">
                             {unit.assetTag}
                           </span>
                           <span className="text-xs font-bold text-slate-900">{unit.brand} ({unit.capacityPk} PK)</span>
@@ -323,7 +323,7 @@ export function BarcodeScanModal({ isOpen, onClose, onSelectTag, userRole = "adm
                           </span>
                         </div>
                       </div>
-                      <div className="flex items-center gap-1 text-xs font-semibold text-blue-600 opacity-0 group-hover:opacity-100 transition-opacity">
+                      <div className="flex items-center gap-1 text-xs font-semibold text-sky-600 opacity-0 group-hover:opacity-100 transition-opacity">
                         <span>Pilih</span>
                         <ArrowRight className="w-3.5 h-3.5" />
                       </div>

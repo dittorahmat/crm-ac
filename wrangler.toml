@@ -2,6 +2,7 @@ name = "crm-ac"
 main = "src/server/index.ts"
 compatibility_date = "2024-11-01"
 compatibility_flags = ["nodejs_compat"]
+account_id = "f09a2eb64166455bfb082af32c2ab00c"
 
 [assets]
 directory = "./dist/client"

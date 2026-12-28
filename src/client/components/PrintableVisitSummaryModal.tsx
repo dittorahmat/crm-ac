@@ -98,7 +98,7 @@ export function PrintableVisitSummaryModal({
         {/* Top Action Bar (hidden when printing) */}
         <div className="flex items-center justify-between gap-3 pb-4 border-b border-slate-200 print:hidden">
           <div className="flex items-center gap-2">
-            <FileText className="w-4 h-4 text-blue-600" />
+            <FileText className="w-4 h-4 text-sky-600" />
             <h3 className="text-sm font-bold text-slate-900">
               Preview Laporan Pekerjaan Visit
             </h3>
@@ -107,7 +107,7 @@ export function PrintableVisitSummaryModal({
             <button
               type="button"
               onClick={() => window.print()}
-              className="min-h-[44px] px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold flex items-center gap-2"
+              className="min-h-[44px] px-4 py-2 rounded-full bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold flex items-center gap-2"
             >
               <Printer className="w-4 h-4" />
               Cetak / Save PDF
@@ -126,7 +126,7 @@ export function PrintableVisitSummaryModal({
         {/* Cover / Configurable Company Letterhead */}
         <header className="flex flex-col sm:flex-row sm:items-start justify-between gap-4 border-b-2 border-slate-900 pb-5">
           <div>
-            <p className="text-[11px] font-bold uppercase tracking-wider text-blue-600">
+            <p className="text-[11px] font-bold uppercase tracking-wider text-sky-600">
               {data.companyName}
             </p>
             <h1 className="text-xl font-extrabold text-slate-900 tracking-tight mt-0.5">

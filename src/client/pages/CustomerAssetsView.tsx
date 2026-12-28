@@ -179,7 +179,7 @@ export function CustomerAssetsView({ onInspectUnit }: { onInspectUnit?: (tag: st
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
           <h2 className="text-xl md:text-2xl font-bold tracking-tight text-slate-900 flex items-center gap-2">
-            <Building2 className="w-6 h-6 text-blue-600" />
+            <Building2 className="w-6 h-6 text-sky-600" />
             Manajemen Customer & Aset AC B2B
           </h2>
           <p className="text-xs md:text-sm text-slate-500">
@@ -188,7 +188,7 @@ export function CustomerAssetsView({ onInspectUnit }: { onInspectUnit?: (tag: st
         </div>
         <button
           onClick={() => setShowAddUnitModal(true)}
-          className="w-full sm:w-auto min-h-[48px] inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-bold text-xs transition-all shadow-sm active:scale-95"
+          className="w-full sm:w-auto min-h-[48px] inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-full bg-slate-900 hover:bg-slate-800 text-white font-bold text-xs transition-all shadow-sm active:scale-95"
         >
           <Plus className="w-4 h-4" />
           Registrasi Unit AC Baru
@@ -198,12 +198,12 @@ export function CustomerAssetsView({ onInspectUnit }: { onInspectUnit?: (tag: st
       {/* Hierarchy Explorer Grid */}
       <section className="grid grid-cols-1 lg:grid-cols-3 gap-6">
         {/* Column 1: Customer List */}
-        <div className="bg-white border border-slate-200 rounded-2xl p-5 space-y-4 shadow-sm">
+        <div className="bg-white border border-sky-200/70 rounded-2xl p-5 space-y-4 shadow-sm">
           <div className="flex items-center justify-between">
             <h3 className="text-xs font-bold uppercase tracking-wider text-slate-500">
               Daftar Customer Korporat
             </h3>
-            <span className="text-[11px] font-semibold text-blue-600 bg-blue-50 px-2 py-0.5 rounded-full border border-blue-100">{activeCustomers.length} Kontrak Aktif</span>
+            <span className="text-[11px] font-semibold text-sky-700 bg-sky-50 px-2 py-0.5 rounded-full border border-sky-200">{activeCustomers.length} Kontrak Aktif</span>
           </div>
 
           <div className="space-y-2">
@@ -213,22 +213,22 @@ export function CustomerAssetsView({ onInspectUnit }: { onInspectUnit?: (tag: st
                 onClick={() => setSelectedCustomerId(c.id)}
                 className={`p-4 rounded-xl border cursor-pointer transition-all ${
                   activeCustomerId === c.id
-                    ? "bg-blue-50/70 border-blue-300 shadow-sm"
-                    : "bg-slate-50 border-slate-200 hover:bg-slate-100/80 hover:border-slate-300"
+                    ? "bg-sky-50/80 border-sky-300 shadow-sm"
+                    : "bg-slate-50 border-slate-200 hover:bg-sky-50/40 hover:border-sky-200"
                 }`}
               >
                 <div className="flex items-start justify-between">
                   <p className="text-sm font-semibold text-slate-900">{c.name}</p>
                   <ChevronRight
                     className={`w-4 h-4 mt-0.5 transition-transform ${
-                      activeCustomerId === c.id ? "text-blue-600 rotate-90" : "text-slate-400"
+                      activeCustomerId === c.id ? "text-sky-600 rotate-90" : "text-slate-400"
                     }`}
                   />
                 </div>
                 <div className="mt-2 text-xs text-slate-500 space-y-1">
                   <p>PIC: <span className="text-slate-700 font-medium">{c.picName}</span> ({c.picPhone})</p>
                   <p>Email: <span className="text-slate-700">{c.picEmail}</span></p>
-                  <p className="text-[11px] font-medium text-blue-600">Siklus Servis: {c.defaultServiceIntervalMonths} Bulan</p>
+                  <p className="text-[11px] font-medium text-sky-700">Siklus Servis: {c.defaultServiceIntervalMonths} Bulan</p>
                 </div>
               </div>
             ))}
@@ -236,7 +236,7 @@ export function CustomerAssetsView({ onInspectUnit }: { onInspectUnit?: (tag: st
         </div>
 
         {/* Column 2 & 3: AC Units inside Selected Customer */}
-        <div className="lg:col-span-2 bg-white border border-slate-200 rounded-2xl p-5 space-y-4 shadow-sm">
+        <div className="lg:col-span-2 bg-white border border-sky-200/70 rounded-2xl p-5 space-y-4 shadow-sm">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between pb-3 border-b border-slate-200 gap-2">
             <div>
               <h3 className="text-sm font-bold text-slate-900 flex items-center gap-2">
@@ -259,12 +259,12 @@ export function CustomerAssetsView({ onInspectUnit }: { onInspectUnit?: (tag: st
                 className="p-4 rounded-xl bg-slate-50 border border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-4 hover:border-slate-300 transition-all"
               >
                 <div className="flex items-start gap-3">
-                  <div className="h-10 w-10 rounded-xl bg-blue-50 border border-blue-200 flex items-center justify-center text-blue-600 shrink-0">
+                  <div className="h-10 w-10 rounded-xl bg-sky-50 border border-sky-200 flex items-center justify-center text-sky-600 shrink-0">
                     <Cpu className="w-5 h-5" />
                   </div>
                   <div>
                     <div className="flex items-center gap-2">
-                      <span className="text-xs font-mono font-bold px-2 py-0.5 rounded bg-blue-100 text-blue-800 border border-blue-200">
+                      <span className="text-xs font-mono font-bold px-2 py-0.5 rounded bg-sky-50 text-sky-700 border border-sky-200">
                         {unit.assetTag}
                       </span>
                       <span className="text-xs font-semibold text-slate-900">{unit.brand}</span>
@@ -287,7 +287,7 @@ export function CustomerAssetsView({ onInspectUnit }: { onInspectUnit?: (tag: st
 
                   <button
                     onClick={() => onInspectUnit && onInspectUnit(unit.assetTag)}
-                    className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-blue-50 hover:bg-blue-100 border border-blue-200 text-blue-700 text-xs font-bold transition-all shadow-sm active:scale-95"
+                    className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-sky-50 hover:bg-sky-100 border border-sky-200 text-sky-700 text-xs font-bold transition-all shadow-sm active:scale-95"
                   >
                     <Eye className="w-3.5 h-3.5" />
                     Buka Riwayat
@@ -322,7 +322,7 @@ export function CustomerAssetsView({ onInspectUnit }: { onInspectUnit?: (tag: st
               </button>
             </div>
             <p className="text-xs text-slate-500 mb-4">
-              Customer: <span className="text-blue-600 font-semibold">{selectedCustomer?.name}</span>
+              Customer: <span className="text-sky-700 font-semibold">{selectedCustomer?.name}</span>
             </p>
 
             <form onSubmit={handleAddUnit} className="space-y-3">
@@ -334,7 +334,7 @@ export function CustomerAssetsView({ onInspectUnit }: { onInspectUnit?: (tag: st
                   value={newTag}
                   onChange={(e) => setNewTag(e.target.value)}
                   required
-                  className="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs text-slate-900 uppercase focus:outline-none focus:border-blue-500 focus:bg-white"
+                  className="w-full px-3 py-2 bg-slate-50 border border-sky-200/80 rounded-xl text-xs text-slate-900 uppercase focus:outline-none focus:border-sky-600 focus:bg-white"
                 />
               </div>
 
@@ -344,7 +344,7 @@ export function CustomerAssetsView({ onInspectUnit }: { onInspectUnit?: (tag: st
                   <select
                     value={newBrand}
                     onChange={(e) => setNewBrand(e.target.value)}
-                    className="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs text-slate-900 focus:outline-none focus:border-blue-500 focus:bg-white"
+                    className="w-full px-3 py-2 bg-slate-50 border border-sky-200/80 rounded-xl text-xs text-slate-900 focus:outline-none focus:border-sky-600 focus:bg-white"
                   >
                     <option value="Daikin Inverter">Daikin Inverter</option>
                     <option value="Panasonic Cassette">Panasonic Cassette</option>
@@ -359,7 +359,7 @@ export function CustomerAssetsView({ onInspectUnit }: { onInspectUnit?: (tag: st
                   <select
                     value={newPk}
                     onChange={(e) => setNewPk(e.target.value)}
-                    className="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs text-slate-900 focus:outline-none focus:border-blue-500 focus:bg-white"
+                    className="w-full px-3 py-2 bg-slate-50 border border-sky-200/80 rounded-xl text-xs text-slate-900 focus:outline-none focus:border-sky-600 focus:bg-white"
                   >
                     <option value="0.5">0.5 PK</option>
                     <option value="1.0">1.0 PK</option>
@@ -376,7 +376,7 @@ export function CustomerAssetsView({ onInspectUnit }: { onInspectUnit?: (tag: st
                 <select
                   value={newInterval}
                   onChange={(e) => setNewInterval(e.target.value)}
-                  className="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs text-slate-900 focus:outline-none focus:border-blue-500 focus:bg-white"
+                  className="w-full px-3 py-2 bg-slate-50 border border-sky-200/80 rounded-xl text-xs text-slate-900 focus:outline-none focus:border-sky-600 focus:bg-white"
                 >
                   <option value="1">Setiap 1 Bulan (Ruang Server / Zona Kritis)</option>
                   <option value="2">Setiap 2 Bulan (Zona Padat / Restoran)</option>
@@ -396,7 +396,7 @@ export function CustomerAssetsView({ onInspectUnit }: { onInspectUnit?: (tag: st
                 </button>
                 <button
                   type="submit"
-                  className="px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-semibold text-xs shadow-sm"
+                  className="px-4 py-2 rounded-full bg-sky-600 hover:bg-sky-700 text-white font-semibold text-xs shadow-sm"
                 >
                   Simpan Aset AC
                 </button>

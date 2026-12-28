@@ -69,8 +69,8 @@ function NumberStepperInput({
           inputMode="decimal"
           value={value}
           onChange={(e) => onChange(e.target.value)}
-          className={`w-full px-3 py-2 bg-white border border-slate-200 rounded-xl text-sm font-semibold focus:outline-none focus:border-blue-500 min-h-[48px] ${
-            highlight ? "text-blue-600 font-bold" : "text-slate-900"
+          className={`w-full px-3 py-2 bg-white border border-sky-200/80 rounded-xl text-sm font-semibold focus:outline-none focus:border-sky-600 min-h-[48px] ${
+            highlight ? "text-sky-700 font-bold" : "text-slate-900"
           }`}
         />
         <div className="flex gap-1.5 shrink-0">
@@ -279,7 +279,7 @@ export function FieldTrackingView({ initialUnitTag }: FieldTrackingViewProps = {
     ctx.lineWidth = 3;
     ctx.lineCap = "round";
     ctx.lineJoin = "round";
-    ctx.strokeStyle = "#1d4ed8";
+    ctx.strokeStyle = "#0284c7";
     ctx.lineTo(x, y);
     ctx.stroke();
     setSigned(true);
@@ -355,11 +355,11 @@ export function FieldTrackingView({ initialUnitTag }: FieldTrackingViewProps = {
   return (
     <div className="max-w-3xl mx-auto space-y-6">
       {/* Header */}
-      <section className="bg-white border border-slate-200 rounded-2xl p-6 shadow-sm">
+      <section className="bg-white border border-sky-200/70 rounded-2xl p-6 shadow-sm">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div>
             <div className="flex items-center gap-2">
-              <span className="text-xs font-mono font-bold px-2 py-0.5 rounded bg-blue-50 text-blue-700 border border-blue-200">
+              <span className="text-xs font-mono font-bold px-2 py-0.5 rounded bg-sky-50 text-sky-700 border border-sky-200">
                 {activeUnitTag}
               </span>
               <span className="text-xs text-slate-500">Daikin Inverter 2.0 PK</span>
@@ -381,14 +381,14 @@ export function FieldTrackingView({ initialUnitTag }: FieldTrackingViewProps = {
         </div>
 
         {/* Top-level Mode Switcher: Pengerjaan Servis vs Riwayat & Audit Trail */}
-        <div className="flex items-center gap-2 mt-4 pt-4 border-t border-slate-200 overflow-x-auto">
+        <div className="flex items-center gap-2 mt-4 pt-4 border-t border-sky-100 overflow-x-auto">
           <button
             type="button"
             onClick={() => setViewMode("service")}
-            className={`min-h-[48px] px-4 py-2 rounded-xl text-xs sm:text-sm font-bold transition-colors whitespace-nowrap shrink-0 ${
+            className={`min-h-[48px] px-4 py-2 rounded-full text-xs sm:text-sm font-bold transition-colors whitespace-nowrap shrink-0 ${
               viewMode === "service"
-                ? "bg-blue-600 text-white shadow-sm"
-                : "bg-slate-50 text-slate-600 border border-slate-200 hover:bg-slate-100"
+                ? "bg-sky-600 text-white shadow-sm"
+                : "bg-slate-50 text-slate-600 border border-sky-200/80 hover:bg-sky-50/60"
             }`}
           >
             Pengerjaan Servis
@@ -396,10 +396,10 @@ export function FieldTrackingView({ initialUnitTag }: FieldTrackingViewProps = {
           <button
             type="button"
             onClick={() => setViewMode("audit_trail")}
-            className={`min-h-[48px] px-4 py-2 rounded-xl text-xs sm:text-sm font-bold transition-colors inline-flex items-center gap-2 whitespace-nowrap shrink-0 ${
+            className={`min-h-[48px] px-4 py-2 rounded-full text-xs sm:text-sm font-bold transition-colors inline-flex items-center gap-2 whitespace-nowrap shrink-0 ${
               viewMode === "audit_trail"
-                ? "bg-blue-600 text-white shadow-sm"
-                : "bg-slate-50 text-slate-600 border border-slate-200 hover:bg-slate-100"
+                ? "bg-sky-600 text-white shadow-sm"
+                : "bg-slate-50 text-slate-600 border border-sky-200/80 hover:bg-sky-50/60"
             }`}
           >
             <History className="w-4 h-4" />
@@ -409,13 +409,13 @@ export function FieldTrackingView({ initialUnitTag }: FieldTrackingViewProps = {
 
         {viewMode === "service" && (
         /* Steps Breadcrumbs (Responsive Mobile Pills) */
-        <div className="grid grid-cols-4 gap-1.5 sm:gap-2 mt-4 pt-4 border-t border-slate-200 text-center">
+        <div className="grid grid-cols-4 gap-1.5 sm:gap-2 mt-4 pt-4 border-t border-sky-100 text-center">
           <button
             onClick={() => setStep("inspect")}
             className={`min-h-[48px] py-2 px-1 rounded-xl text-[11px] sm:text-xs font-medium border transition-all flex flex-col sm:flex-row items-center justify-center gap-0.5 sm:gap-1.5 ${
               step === "inspect"
-                ? "bg-blue-50 border-blue-300 text-blue-700 font-bold shadow-sm"
-                : "bg-slate-50 border-slate-200 text-slate-500 hover:bg-slate-100"
+                ? "bg-sky-50 border-sky-300 text-sky-700 font-bold shadow-sm"
+                : "bg-slate-50 border-slate-200 text-slate-500 hover:bg-sky-50/50"
             }`}
           >
             <span className="font-bold">1.</span>
@@ -425,8 +425,8 @@ export function FieldTrackingView({ initialUnitTag }: FieldTrackingViewProps = {
             onClick={() => setStep("measure")}
             className={`min-h-[48px] py-2 px-1 rounded-xl text-[11px] sm:text-xs font-medium border transition-all flex flex-col sm:flex-row items-center justify-center gap-0.5 sm:gap-1.5 ${
               step === "measure"
-                ? "bg-blue-50 border-blue-300 text-blue-700 font-bold shadow-sm"
-                : "bg-slate-50 border-slate-200 text-slate-500 hover:bg-slate-100"
+                ? "bg-sky-50 border-sky-300 text-sky-700 font-bold shadow-sm"
+                : "bg-slate-50 border-slate-200 text-slate-500 hover:bg-sky-50/50"
             }`}
           >
             <span className="font-bold">2.</span>
@@ -436,8 +436,8 @@ export function FieldTrackingView({ initialUnitTag }: FieldTrackingViewProps = {
             onClick={() => setStep("signature")}
             className={`min-h-[48px] py-2 px-1 rounded-xl text-[11px] sm:text-xs font-medium border transition-all flex flex-col sm:flex-row items-center justify-center gap-0.5 sm:gap-1.5 ${
               step === "signature"
-                ? "bg-blue-50 border-blue-300 text-blue-700 font-bold shadow-sm"
-                : "bg-slate-50 border-slate-200 text-slate-500 hover:bg-slate-100"
+                ? "bg-sky-50 border-sky-300 text-sky-700 font-bold shadow-sm"
+                : "bg-slate-50 border-slate-200 text-slate-500 hover:bg-sky-50/50"
             }`}
           >
             <span className="font-bold">3.</span>
@@ -474,7 +474,7 @@ export function FieldTrackingView({ initialUnitTag }: FieldTrackingViewProps = {
         <div className="bg-white border border-slate-200 rounded-2xl p-6 space-y-6">
           <div>
             <h3 className="text-sm font-bold text-slate-900 flex items-center gap-2">
-              <Camera className="w-4 h-4 text-blue-600" />
+              <Camera className="w-4 h-4 text-sky-600" />
               Upload Bukti Foto Kondisi (Before & After)
             </h3>
             <p className="text-xs text-slate-500 mt-1">
@@ -487,7 +487,7 @@ export function FieldTrackingView({ initialUnitTag }: FieldTrackingViewProps = {
             <div className="p-4 rounded-xl bg-slate-50 border border-slate-200 space-y-3">
               <div className="flex items-center justify-between">
                 <span className="text-xs font-bold text-slate-700">Foto SEBELUM Dikerjakan</span>
-                <label className="text-[11px] font-bold text-blue-600 hover:text-blue-700 cursor-pointer flex items-center gap-1">
+                <label className="text-[11px] font-bold text-sky-600 hover:text-sky-700 cursor-pointer flex items-center gap-1">
                   <Upload className="w-3 h-3" />
                   Pilih Foto
                   <input
@@ -521,7 +521,7 @@ export function FieldTrackingView({ initialUnitTag }: FieldTrackingViewProps = {
             <div className="p-4 rounded-xl bg-slate-50 border border-slate-200 space-y-3">
               <div className="flex items-center justify-between">
                 <span className="text-xs font-bold text-slate-700">Foto SESUDAH Dikerjakan</span>
-                <label className="text-[11px] font-bold text-blue-600 hover:text-blue-700 cursor-pointer flex items-center gap-1">
+                <label className="text-[11px] font-bold text-sky-600 hover:text-sky-700 cursor-pointer flex items-center gap-1">
                   <Upload className="w-3 h-3" />
                   Pilih Foto
                   <input
@@ -539,7 +539,7 @@ export function FieldTrackingView({ initialUnitTag }: FieldTrackingViewProps = {
               {afterPhoto ? (
                 <div className="relative rounded-lg overflow-hidden h-44 border border-slate-200">
                   <img src={afterPhoto} alt="After" className="w-full h-full object-cover" />
-                  <span className="absolute bottom-2 left-2 px-2 py-0.5 rounded bg-blue-900/80 text-[10px] text-white border border-blue-400/30">
+                  <span className="absolute bottom-2 left-2 px-2 py-0.5 rounded bg-sky-900/85 text-[10px] text-white border border-sky-300/30">
                     Evaporator Bersih & Aliran Lancar
                   </span>
                 </div>
@@ -563,7 +563,7 @@ export function FieldTrackingView({ initialUnitTag }: FieldTrackingViewProps = {
           <div className="flex justify-end pt-2">
             <button
               onClick={() => setStep("measure")}
-              className="w-full sm:w-auto min-h-[48px] px-6 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white shadow-sm font-bold text-xs active:scale-95 transition-all"
+              className="w-full sm:w-auto min-h-[48px] px-6 py-2.5 rounded-full bg-slate-900 hover:bg-slate-800 text-white shadow-sm font-bold text-xs active:scale-95 transition-all"
             >
               Lanjut ke Pengukuran Parameter ➔
             </button>
@@ -573,10 +573,10 @@ export function FieldTrackingView({ initialUnitTag }: FieldTrackingViewProps = {
 
       {/* Step 2: Measurements */}
       {step === "measure" && (
-        <div className="bg-white border border-slate-200 rounded-2xl p-6 space-y-6">
+        <div className="bg-white border border-sky-200/70 rounded-2xl p-6 space-y-6">
           <div>
             <h3 className="text-sm font-bold text-slate-900 flex items-center gap-2">
-              <Gauge className="w-4 h-4 text-blue-600" />
+              <Gauge className="w-4 h-4 text-sky-600" />
               Input Parameter Teknis & Hasil Diagnosa
             </h3>
             <p className="text-xs text-slate-500 mt-1">
@@ -587,12 +587,12 @@ export function FieldTrackingView({ initialUnitTag }: FieldTrackingViewProps = {
           <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
             {/* PSI Pressure */}
             <div className="p-4 rounded-xl bg-slate-50 border border-slate-200 space-y-4">
-              <div className="flex items-center justify-between text-blue-600 text-xs font-bold">
+              <div className="flex items-center justify-between text-sky-700 text-xs font-bold">
                 <span className="flex items-center gap-1.5">
                   <Gauge className="w-4 h-4" />
                   Tekanan Freon (PSI)
                 </span>
-                <span className="text-[10px] bg-blue-100/70 text-blue-700 px-1.5 py-0.5 rounded font-mono">R32 / R410A</span>
+                <span className="text-[10px] bg-sky-50 text-sky-700 border border-sky-200 px-1.5 py-0.5 rounded font-mono">R32 / R410A</span>
               </div>
               <NumberStepperInput
                 label="Sebelum Servis"
@@ -642,7 +642,7 @@ export function FieldTrackingView({ initialUnitTag }: FieldTrackingViewProps = {
                   <Thermometer className="w-4 h-4" />
                   Suhu Hembusan (°C)
                 </span>
-                <span className="text-[10px] bg-blue-100/70 text-blue-700 px-1.5 py-0.5 rounded font-mono">Anemometer</span>
+                <span className="text-[10px] bg-blue-50 text-blue-700 border border-blue-200 px-1.5 py-0.5 rounded font-mono">Anemometer</span>
               </div>
               <NumberStepperInput
                 label="Sebelum Servis"
@@ -677,7 +677,7 @@ export function FieldTrackingView({ initialUnitTag }: FieldTrackingViewProps = {
             </button>
             <button
               onClick={handleSaveMeasurements}
-              className="w-full sm:w-auto min-h-[48px] px-6 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white shadow-sm font-bold text-xs active:scale-95 transition-all"
+              className="w-full sm:w-auto min-h-[48px] px-6 py-2.5 rounded-full bg-slate-900 hover:bg-slate-800 text-white shadow-sm font-bold text-xs active:scale-95 transition-all"
             >
               Simpan & Lanjut ke Paraf PIC ➔
             </button>
@@ -687,10 +687,10 @@ export function FieldTrackingView({ initialUnitTag }: FieldTrackingViewProps = {
 
       {/* Step 3: Signature */}
       {step === "signature" && (
-        <div className="bg-white border border-slate-200 rounded-2xl p-6 space-y-6">
+        <div className="bg-white border border-sky-200/70 rounded-2xl p-6 space-y-6">
           <div>
             <h3 className="text-sm font-bold text-slate-900 flex items-center gap-2">
-              <PenTool className="w-4 h-4 text-blue-600" />
+              <PenTool className="w-4 h-4 text-sky-600" />
               Tanda Tangan Digital & Approval PIC Pelanggan
             </h3>
             <p className="text-xs text-slate-500 mt-1">
@@ -707,7 +707,7 @@ export function FieldTrackingView({ initialUnitTag }: FieldTrackingViewProps = {
                 type="text"
                 value={signerName}
                 onChange={(e) => setSignerName(e.target.value)}
-                className="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs text-slate-900 focus:outline-none focus:border-blue-500 focus:bg-white"
+                className="w-full px-3 py-2 bg-slate-50 border border-sky-200/80 rounded-xl text-xs text-slate-900 focus:outline-none focus:border-sky-600 focus:bg-white"
               />
             </div>
 
@@ -719,7 +719,7 @@ export function FieldTrackingView({ initialUnitTag }: FieldTrackingViewProps = {
                   <button
                     type="button"
                     onClick={() => setShowFullSignatureModal(true)}
-                    className="min-h-[44px] px-3 py-1.5 rounded-lg border border-blue-200 bg-blue-50 text-blue-700 hover:bg-blue-100 text-xs font-bold flex items-center gap-1.5 transition-colors"
+                    className="min-h-[44px] px-3 py-1.5 rounded-lg border border-sky-200 bg-sky-50 text-sky-700 hover:bg-sky-100 text-xs font-bold flex items-center gap-1.5 transition-colors"
                   >
                     <Maximize2 className="w-3.5 h-3.5" />
                     <span>Layar Penuh</span>
@@ -764,7 +764,7 @@ export function FieldTrackingView({ initialUnitTag }: FieldTrackingViewProps = {
               <div className="bg-white w-full h-full max-w-2xl mx-auto rounded-3xl p-5 sm:p-6 shadow-2xl flex flex-col justify-between overflow-hidden">
                 <div className="flex items-center justify-between pb-3 border-b border-slate-100 shrink-0">
                   <div className="flex items-center gap-2">
-                    <PenTool className="w-5 h-5 text-blue-600" />
+                    <PenTool className="w-5 h-5 text-sky-600" />
                     <div>
                       <h4 className="text-sm font-bold text-slate-900">Paraf / Tanda Tangan PIC</h4>
                       <p className="text-[10px] text-slate-500">Layar penuh bebas scroll untuk sentuhan jari</p>
@@ -822,7 +822,7 @@ export function FieldTrackingView({ initialUnitTag }: FieldTrackingViewProps = {
                       }
                       setShowFullSignatureModal(false);
                     }}
-                    className="min-h-[48px] flex-1 px-6 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-bold text-xs shadow-sm active:scale-95 transition-all text-center"
+                    className="min-h-[48px] flex-1 px-6 py-2.5 rounded-full bg-sky-600 hover:bg-sky-700 text-white font-bold text-xs shadow-sm active:scale-95 transition-all text-center"
                   >
                     Simpan Tanda Tangan
                   </button>
@@ -843,7 +843,7 @@ export function FieldTrackingView({ initialUnitTag }: FieldTrackingViewProps = {
             <button
               onClick={handleCompleteOrder}
               disabled={!signed || submittingFinal}
-              className="w-full sm:w-auto min-h-[48px] px-6 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white shadow-sm font-bold text-xs disabled:opacity-40 disabled:cursor-not-allowed transition-all flex items-center justify-center gap-2"
+              className="w-full sm:w-auto min-h-[48px] px-6 py-2.5 rounded-full bg-slate-900 hover:bg-slate-800 text-white shadow-sm font-bold text-xs disabled:opacity-40 disabled:cursor-not-allowed transition-all flex items-center justify-center gap-2"
             >
               {submittingFinal && <Loader2 className="w-3.5 h-3.5 animate-spin" />}
               Selesaikan Order Servis & Simpan Bukti ➔
@@ -869,13 +869,13 @@ export function FieldTrackingView({ initialUnitTag }: FieldTrackingViewProps = {
             <button
               type="button"
               onClick={() => setShowPrintReportModal(true)}
-              className="w-full sm:w-auto min-h-[48px] px-6 py-2.5 rounded-xl border border-blue-200 bg-blue-50 hover:bg-blue-100 text-xs font-bold text-blue-700 transition-all flex items-center justify-center"
+              className="w-full sm:w-auto min-h-[48px] px-6 py-2.5 rounded-full border border-sky-200 bg-sky-50 hover:bg-sky-100 text-xs font-bold text-sky-700 transition-all flex items-center justify-center"
             >
               Cetak Service Report
             </button>
             <button
               onClick={() => setStep("inspect")}
-              className="w-full sm:w-auto min-h-[48px] px-6 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-xs font-bold text-white shadow-sm active:scale-95 transition-all flex items-center justify-center"
+              className="w-full sm:w-auto min-h-[48px] px-6 py-2.5 rounded-full bg-slate-900 hover:bg-slate-800 text-xs font-bold text-white shadow-sm active:scale-95 transition-all flex items-center justify-center"
             >
               Lihat Detail Rekap
             </button>

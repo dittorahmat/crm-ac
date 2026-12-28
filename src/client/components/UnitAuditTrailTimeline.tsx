@@ -90,7 +90,7 @@ function getWorksheetMeta(type: string) {
     case "log_sheet_1phase":
       return {
         label: "Log Sheet Data Unit",
-        badgeClass: "bg-blue-50 text-blue-700 border-blue-200",
+        badgeClass: "bg-sky-50 text-sky-700 border-sky-200",
         Icon: Gauge,
       };
     case "service_report":
@@ -102,7 +102,7 @@ function getWorksheetMeta(type: string) {
     case "ac_split_scope":
       return {
         label: "13-Item Scope Checklist",
-        badgeClass: "bg-indigo-50 text-indigo-700 border-indigo-200",
+        badgeClass: "bg-blue-50 text-blue-700 border-blue-200",
         Icon: ClipboardCheck,
       };
     default:
@@ -361,7 +361,7 @@ export function UnitAuditTrailTimeline({
             {(h.item.afterPressurePsi != null || h.item.tempAfter != null || h.item.ampereAfter != null) && (
               <div className="grid grid-cols-3 gap-2 pt-2 border-t border-slate-100 text-xs">
                 <div className="bg-slate-50 rounded-lg p-2 flex items-center gap-1.5">
-                  <Gauge className="w-3.5 h-3.5 text-blue-600 shrink-0" />
+                  <Gauge className="w-3.5 h-3.5 text-sky-600 shrink-0" />
                   <span className="font-semibold text-slate-900 truncate">
                     {h.item.afterPressurePsi ?? "-"} PSI
                   </span>

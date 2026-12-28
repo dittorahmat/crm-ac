@@ -98,18 +98,18 @@ export function LogSheet1PhaseForm({
   };
 
   const inputClass =
-    "w-full min-h-[48px] px-3 py-2 rounded-xl bg-white border border-slate-200 text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-blue-600/20 focus:border-blue-600";
+    "w-full min-h-[48px] px-3 py-2 rounded-xl bg-white border border-sky-200/80 text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-sky-600/15 focus:border-sky-600";
 
   return (
-    <section className="bg-white border border-slate-200 rounded-2xl p-5 sm:p-6 space-y-5 shadow-sm">
+    <section className="bg-white border border-sky-200/70 rounded-2xl p-5 sm:p-6 space-y-5 shadow-sm">
       {/* Generic Company Letterhead */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-4 border-b border-slate-200">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-4 border-b border-sky-100">
         <div>
-          <p className="text-[11px] font-bold uppercase tracking-wider text-blue-600">
+          <p className="text-[11px] font-bold uppercase tracking-wider text-sky-600">
             {companyName}
           </p>
           <h3 className="text-base font-bold text-slate-900 flex items-center gap-2 mt-0.5">
-            <ClipboardList className="w-4 h-4 text-blue-600" />
+            <ClipboardList className="w-4 h-4 text-sky-600" />
             Log Sheet Data Unit (1 Phase)
           </h3>
           <p className="text-xs text-slate-500 mt-0.5">
@@ -348,8 +348,8 @@ export function LogSheet1PhaseForm({
                   onClick={() => updateField("result", opt)}
                   className={`min-h-[48px] px-4 py-2 rounded-xl border text-xs font-bold transition-all ${
                     active
-                      ? "bg-blue-600 border-blue-600 text-white shadow-sm"
-                      : "bg-white border-slate-200 text-slate-700 hover:bg-slate-50"
+                      ? "bg-sky-600 border-sky-600 text-white shadow-sm"
+                      : "bg-white border-sky-200/80 text-slate-700 hover:bg-sky-50/60"
                   }`}
                 >
                   {opt}
@@ -368,13 +368,13 @@ export function LogSheet1PhaseForm({
             value={form.recommendation}
             onChange={(e) => updateField("recommendation", e.target.value)}
             placeholder="Catatan teknis atau rekomendasi tindak lanjut..."
-            className="w-full min-h-[88px] px-3 py-2.5 rounded-xl bg-white border border-slate-200 text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-blue-600/20 focus:border-blue-600"
+            className="w-full min-h-[88px] px-3 py-2.5 rounded-xl bg-white border border-sky-200/80 text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-sky-600/15 focus:border-sky-600"
           />
         </div>
       </div>
 
       {/* Save Action */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pt-2 border-t border-slate-200">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pt-2 border-t border-sky-100">
         <span className="text-xs text-slate-500">
           {saveMessage ?? "Data tersimpan per ACUnit dalam ServiceOrder."}
         </span>
@@ -382,7 +382,7 @@ export function LogSheet1PhaseForm({
           type="button"
           onClick={handleSave}
           disabled={saving}
-          className="w-full sm:w-auto min-h-[48px] px-5 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 disabled:opacity-60 text-white font-bold text-xs inline-flex items-center justify-center gap-2 shadow-sm active:scale-95 transition-all"
+          className="w-full sm:w-auto min-h-[48px] px-5 py-2.5 rounded-full bg-sky-600 hover:bg-sky-700 disabled:opacity-60 text-white font-bold text-xs inline-flex items-center justify-center gap-2 shadow-sm active:scale-95 transition-all"
         >
           {saving ? (
             <Loader2 className="w-4 h-4 animate-spin" />
